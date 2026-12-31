@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le gribouillis</title>
+<meta name="description" content="Jeu de dessin en français : dessine un mot secret, fais circuler le téléphone ou projette le dessin en direct.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Le gribouillis">
+<meta property="og:description" content="Dessine le mot secret. Les autres devinent… ou pas du tout.">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-gribouillis.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Une feuille à dessin et un crayon entre des personnages dessinés">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#ff9a4d">
+<link rel="stylesheet" href="commun.css">
+<style>
+@font-face{font-family:"Caveat Brush";src:url(caveat.woff2) format("woff2");font-display:swap}
+:root{--y:#ff9a4d;--b:#0a5f68;--tile:#ffe3cc;--nx:#ffd0a8;--dis:#ffc494;--dist:#5c3009;--pill:#0a5f68;--pillt:#fff;--sel:#ff9a4d;--tf:"Caveat Brush","Titan One",cursive}
+h2{font-size:32px}
+#top h1{font-size:clamp(54px,17vw,100px);line-height:.95}
+#crowd{align-items:end}#crowd svg:nth-child(odd){margin-top:0}#crowd svg.hat{width:min(39vw,270px);margin-inline:-1vw}
+.count{display:flex;align-items:center;justify-content:space-between;gap:12px}.count .row{gap:12px;flex:none}.count .big{font-size:32px;min-width:1.7em;text-align:center}
+#secn{width:84px;flex:none;padding:6px 2px;text-align:center;font-weight:900;font-size:24px;appearance:textfield;-moz-appearance:textfield}#secn::-webkit-inner-spin-button{appearance:none}
+#modes{display:grid;gap:10px}#modes button{text-align:left;padding:12px 14px}#modes small{display:block;font-weight:500;font-size:15px;line-height:1.35}
+#lien ol{margin:0 0 10px;padding-left:1.3em;display:grid;gap:6px}#lien code{font:800 16px Figtree,sans-serif;overflow-wrap:anywhere}#code{text-transform:uppercase;font-weight:900;font-size:26px;letter-spacing:.18em;text-align:center}#ls{font-weight:800;margin-top:10px}
+#s-mot #card{min-height:300px}
+.feuille,#cv{display:block;background:#fff;border:4px solid #141414;border-radius:16px;aspect-ratio:1;width:min(100%,60dvh);height:auto;margin:auto}
+#s-dessin{height:100%;min-height:0;gap:9px;padding:10px 14px 14px;overflow:hidden}
+#s-dessin .head button{padding:4px 12px;min-height:44px}
+#cv{touch-action:none;width:min(100%,calc(100dvh - 318px));user-select:none;-webkit-user-select:none}
+#clk{font:900 32px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:center}
+#coul{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}#coul button{min-height:44px;padding:0;border-radius:10px}
+#coul button[aria-pressed=true]{outline:4px solid #141414;outline-offset:2px;border-color:#fff}
+#coul .gom{grid-column:auto;background:#fff}#coul svg{width:78%;margin:auto}
+#outil{display:grid;grid-template-columns:repeat(3,46px) 1fr 1fr;gap:6px}#outil button{min-height:44px;padding:0 4px;font-size:15px;display:grid;place-items:center}#outil i{display:block;background:currentColor;border-radius:50%}
+#mem{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#cn{font-weight:800;font-size:14px;text-align:center;line-height:1}
+.rep{display:grid;gap:8px}.rep button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 12px;overflow-wrap:anywhere}.rep button svg{background:var(--tile);border-radius:10px}.rep small{font-size:15px}
+#rw{text-align:center}#rw .big{font-size:clamp(40px,13vw,64px)}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}#gal figure{margin:0;min-width:0}#gal .feuille{width:100%}#gal figcaption{font-weight:800;font-size:15px;line-height:1.3;margin:6px 0;overflow-wrap:anywhere}#gal button{width:100%;font-size:15px;min-height:44px}
+#win{display:flex;justify-content:center;gap:4px}#win svg{width:min(34vw,150px)}
+</style>
+</head>
+<body>
+<main id="s-set">
+  <header id="top"><a id="home" href="./">Tous les jeux</a><h1>Le gribouillis</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div class="cols">
+    <section id="tablebox"></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>Comment on joue</h2><div id="modes"><button data-m="passe"><b>Sans projection</b><small>On dessine, puis le téléphone fait le tour de la table. Chacun écrit sa réponse en secret.</small></button><button data-m="live"><b>Projection en direct</b><small>Le dessin apparaît trait par trait sur un autre écran. Tout le monde devine à voix haute.</small></button></div>
+        <div id="lien" class="box"><ol><li>Sur la télé, l'ordinateur ou la tablette, ouvre <code>tomtommusic.github.io/imposteur/ecran</code></li><li>Écris ici le code affiché.</li></ol><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code de l'écran" placeholder="CODE"><p id="ls" role="status"></p><p class="note">N'utilise pas la recopie d'écran du téléphone : elle montrerait le mot secret. Sans deuxième écran, posez le téléphone au milieu de la table.</p></div></section>
+      <section><h2>Les mots</h2><div id="niv" class="chips"><button data-n="facile">Faciles</button><button data-n="mixte">Mélangés</button><button data-n="dur">Difficiles</button></div><p class="note" id="nivn"></p></section>
+      <section><h2>Temps pour dessiner</h2><div id="sec-l" class="chips"></div><div class="count"><label for="secn"><b>Ma durée</b><br><span class="note">en secondes</span></label><div class="row" style="gap:8px"><button class="sq" data-d="-5" aria-label="5 secondes de moins">−</button><input id="secn" type="number" inputmode="numeric" min="10" max="600"><button class="sq" data-d="5" aria-label="5 secondes de plus">+</button></div></div></section>
+      <section><h2>La partie</h2><div class="count"><b>Chacun dessine</b><div class="row"><button class="sq" data-t="-1" aria-label="Un dessin de moins">−</button><span class="big" id="q"></span><button class="sq" data-t="1" aria-label="Un dessin de plus">+</button></div></div><p id="tot" style="font-weight:800"></p></section>
+    </div>
+  </div></div>
+  <div id="how"><div><h2>Comment jouer</h2><ol><li>Le dessinateur lit son mot sous la carte secrète, puis le dessine avant la fin du temps.</li><li>Pas de lettres, pas de chiffres, et on ne parle pas.</li><li>Les autres devinent : en secret chacun leur tour, ou tous ensemble en direct.</li><li>À la fin, la galerie montre tous les chefs-d'œuvre de la soirée.</li></ol></div>
+  <div><h2>Les points</h2><ul><li>Trouver le mot : 2 points.</li><li>Dessinateur : 1 point par personne qui trouve.</li><li>Les accents et les petites fautes sont acceptés. Vous pouvez corriger avant de compter.</li></ul></div></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Commencer la partie</button></div></div>
+</main>
+
+<main id="s-mot" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <div class="who"><div id="mav"></div><div><p>C'est à toi de dessiner</p><h1 id="mn"></h1></div></div>
+  <div id="slot" style="display:contents"></div>
+  <button id="chg"></button><button class="go" id="mok" disabled>Dessiner</button>
+</main>
+
+<main id="s-dessin" class="play" hidden>
+  <div class="head"><button id="pau">Pause</button><span id="clk" role="timer"></span><button id="mem">Mon mot</button></div>
+  <canvas id="cv" aria-label="Feuille à dessin"></canvas>
+  <p id="cn"></p><div id="coul"></div>
+  <div id="outil"></div>
+  <button class="go" id="fini"></button>
+</main>
+
+<main id="s-devine" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <p style="font-weight:800;text-align:center" id="dq"></p><div id="df"></div>
+  <div id="dbox"></div><button class="go" id="dok" disabled>Envoyer ma réponse</button><button id="dno">Aucune idée</button>
+</main>
+
+<main id="s-rep" class="play" hidden>
+  <div class="head"><span class="hd"></span></div>
+  <div id="rw"><p id="rp1"></p><p class="big" id="rmot"></p></div><div id="rf"></div>
+  <p id="rq2" style="font-weight:800;text-align:center"></p><div class="rep" id="rl"></div>
+  <div class="box" id="rbox"><h2 style="margin-bottom:6px">Pointage</h2><ol class="rk" id="rrk"></ol></div>
+  <div class="btns"><button class="go" id="nxt"></button><button id="ret">Retour au dessin</button><button id="stop">Terminer la partie ici</button></div>
+</main>
+
+<main id="s-end" class="play" hidden style="max-width:760px">
+  <h1 id="et" style="text-align:center;font-size:clamp(46px,14vw,72px)"></h1><div id="win"></div>
+  <div class="box"><ol class="rk" id="erk"></ol></div>
+  <h2 style="text-align:center;font-size:40px">La galerie</h2><div id="gal"></div>
+  <div class="btns"><button class="go" id="again">Nouvelle partie</button><button id="edit">Modifier la partie</button></div>
+</main>
+
+<main id="s-stat" class="play" hidden>
+  <div class="head"><h1 style="font-size:38px">Classement</h1><button id="sback">Retour</button></div>
+  <div class="box"><p id="nostat">Aucun point pour l'instant. Termine une partie pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
+  <button id="zero">Effacer les statistiques du gribouillis</button><div id="backup"></div>
+</main>
+
+<script src="commun.js"></script>
+<script src="mots.js"></script>
+<script src="dessin.js"></script>
+<script>
+monte();
+{
+const GK='gribouillis-v1';
+const FAC=['Animaux','Nourriture','Fruits et légumes','Objets','Dans la maison','Vêtements et accessoires','Corps humain','Sports','Contes et légendes','Jouets et enfance','Transports','Nature','Outils et chantier','Musique','Lieux'];
+const NON=['Goût','Mousse','Rythme','Refrain','Opéra','Concert','Métronome','Massage'];
+const banque=n=>Object.keys(RAW).filter(c=>n=='mixte'||FAC.includes(c)==(n=='facile')).flatMap(c=>RAW[c].split(';').map(x=>x.split('|')[0])).filter(w=>n!='facile'||!NON.includes(w));
+let Z={mode:'passe',niv:'facile',sec:60,tours:1,used:[],code:'',scr:'set',g:null};
+try{const s=JSON.parse(localStorage.getItem(GK));if(s&&typeof s=='object')Z={...Z,...s}}catch{}
+$('slot').append($('card'));
+const live=()=>(Z.g?Z.g.mode:Z.mode)=='live';
+
+/* ---------- réglages ---------- */
+function opts(){const n=S.table.length;Z.tours=Math.min(5,Math.max(1,Z.tours));for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m==Z.mode);$('lien').hidden=Z.mode!='live';if(document.activeElement!=$('code'))$('code').value=Z.code;statut();
+ for(const b of document.querySelectorAll('#niv button'))b.setAttribute('aria-pressed',b.dataset.n==Z.niv);$('nivn').textContent={facile:'Des choses concrètes : animaux, objets, aliments…',mixte:'Un peu de tout.',dur:'Des actions, des émotions, des fêtes, des films… Bonne chance !'}[Z.niv];
+ $('sec-l').innerHTML=[45,60,90,120].map(s=>`<button data-s="${s}" aria-pressed="${s==Z.sec}">${s} s</button>`).join('');if(document.activeElement!=$('secn'))$('secn').value=Z.sec;
+ for(const b of document.querySelectorAll('[data-d]')){const v=Z.sec+ +b.dataset.d;b.disabled=v<10||v>600}
+ $('q').textContent=Z.tours+' fois';for(const b of document.querySelectorAll('[data-t]')){const v=Z.tours+ +b.dataset.t;b.disabled=v<1||v>5}
+ const bad=n<3?'Il faut au moins 3 joueurs.':'';$('tot').textContent=`${pl(n*Z.tours,'dessin')} en tout.`;$('msg').hidden=!bad;$('msg').textContent=bad;$('start').disabled=!!bad}
+$('s-set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('#modes')){Z.mode=d.m;if(live())relier()}else if(b.closest('#niv'))Z.niv=d.n;else if(d.s)Z.sec=+d.s;else if(d.d)Z.sec+=+d.d;else if(d.t)Z.tours+=+d.t;else return;opts();save()});
+$('secn').oninput=()=>{const v=Math.round(+$('secn').value);if(v>=10&&v<=600){Z.sec=v;opts();save()}};$('secn').onchange=()=>{Z.sec=Math.min(600,Math.max(10,Math.round(+$('secn').value)||Z.sec));$('secn').value=Z.sec;opts();save()};$('secn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
+
+/* ---------- lien avec l'écran de projection ---------- */
+let peer=null,conn=null,etatL='non',bc=null,local=false,essai=0;
+try{bc=new BroadcastChannel('gribouillis');bc.onmessage=e=>{if(e.data?.t=='allo'){local=true;statut();if(live())envoyerEtat()}};bc.postMessage({t:'tel'})}catch{}
+const LT={non:'Pas encore relié.',attente:'Connexion en cours…',oui:'✓ Écran relié !',perdu:'Écran introuvable. Vérifie le code et la connexion Internet.'};
+function statut(){$('ls').textContent=local&&etatL!='oui'?'✓ Écran relié sur cet appareil !':LT[etatL]}
+const lib=()=>window.Peer?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=r;s.onerror=x;document.head.append(s)});
+async function relier(){const c=Z.code;if(!/^[A-Z2-9]{5}$/.test(c))return;if(conn?.open&&conn.peer==PREFIXE+c.toLowerCase())return;const moi=++essai;etatL='attente';statut();
+ const rate=()=>{if(moi==essai&&etatL!='oui'){etatL='perdu';statut()}};setTimeout(rate,15000);
+ try{await lib();if(moi!=essai)return;if(!peer||peer.destroyed){peer=new Peer();peer.on('error',e=>{if(e.type=='peer-unavailable')rate();else if(!conn?.open)rate()});await new Promise((r,x)=>{peer.once('open',r);peer.once('error',x)})}else if(peer.disconnected)peer.reconnect();
+  if(moi!=essai)return;try{conn?.close()}catch{}const k=peer.connect(PREFIXE+c.toLowerCase(),{reliable:true});conn=k;
+  k.on('open',()=>{if(conn!=k)return;etatL='oui';statut();envoyerEtat()});k.on('close',()=>{if(conn!=k)return;etatL='perdu';statut();setTimeout(()=>{if(conn==k&&live()&&!document.hidden)relier()},2500)})}catch{rate()}}
+$('code').oninput=()=>{const v=$('code').value.toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,5);$('code').value=v;Z.code=v;save();if(v.length==5){$('code').blur();relier()}else{essai++;etatL='non';statut()}};
+const envoyer=m=>{if(!live())return;try{if(conn?.open)conn.send(m)}catch{}try{bc?.postMessage(m)}catch{}};
+// L'écran ne reçoit le mot qu'une fois révélé.
+function envoyerEtat(){if(!live())return;const g=Z.g,s=Z.scr,m={t:'etat',phase:'attente'};
+ if(g&&!['set','av','stat'].includes(s)){Object.assign(m,{n:g.N[g.m],av:g.A[g.m],no:g.n+1,tot:g.tot,sc:g.N.map((n,i)=>[n,g.score[i],g.A[i]])});
+  if(s=='relais'||s=='mot')m.phase='pret';if(s=='dessin')Object.assign(m,{phase:'dessin',left:reste(),run:!!end,sec:g.sec,ops:g.ops});
+  if(s=='rep')Object.assign(m,{phase:g.rev?'fin':'choix',ops:g.ops},g.rev?{mot:g.w,ok:g.ok.map(i=>g.N[i])}:{});if(s=='end')Object.assign(m,{phase:'final',gal:g.gal.slice(-6)})}
+ envoyer(m)}
+
+/* ---------- déroulement ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function pige(){const B=banque(Z.niv);let L=B.filter(w=>!Z.used.includes(w));if(!L.length){Z.used=Z.used.filter(w=>!B.includes(w));L=B}const w=L[rnd(L.length)];Z.used.push(w);return w}
+function deal(){const ids=[...S.table],seen={},N=ids.map((id,i)=>{const t=label(P(id),i),k=t.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${t} (${seen[k]})`:t}),z=()=>ids.map(()=>0);
+ Z.g={ids,N,A:ids.map(id=>({...P(id).av})),mode:Z.mode,sec:Z.sec,tot:ids.length*Z.tours,n:0,m:rnd(ids.length),score:z(),found:z(),drawn:z(),gal:[],done:false};if(live())relier();tourner(Z.g)}
+function tourner(g){Object.assign(g,{w:pige(),chg:2,ops:[],left:g.sec*1000,rep:g.N.map(()=>''),q:[],k:0,ok:[],rev:false,gain:null,seen:false});relais('mot',`Tu dessines ! Dessin ${g.n+1} sur ${g.tot}`,g.m)}
+function relais(vers,info,i){Object.assign(Z.g,{vers,info,qui:i});show('relais')}
+const autres=g=>g.N.map((_,i)=>(g.m+1+i)%g.N.length).filter(i=>i!=g.m);
+function passe(){const g=Z.g,i=g.qui;$('dbox').replaceChildren();paint(i);$('ri').textContent=`Dessin ${g.n+1} sur ${g.tot}`;$('rav').innerHTML=ava(g.A[i]);$('rnom').textContent=g.N[i];$('rt').textContent=g.info;$('rok').textContent=`Je suis ${g.N[i]}`}
+$('rok').onclick=()=>show(Z.g.vers);
+function mot(){const g=Z.g;paint(g.m);$('mav').innerHTML=ava(g.A[g.m]);$('mn').textContent=g.N[g.m];$('chg').hidden=!g.chg;$('chg').textContent=`Changer de mot (${g.chg} fois)`;$('mok').disabled=!g.seen}
+$('chg').onclick=()=>{const g=Z.g;g.w=pige();g.chg--;g.seen=false;mot();save()};
+$('mok').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}Z.g.left=Z.g.sec*1000;go();show('dessin')};
+
+/* ---------- la feuille ---------- */
+const cv=$('cv');let encre=0,taille=1,doigt=null,cur=null,raf=0,envoi=0;
+$('coul').innerHTML=ENCRE.map(([n,c],i)=>`<button data-c="${i}" aria-label="${n}" style="background:${c}">${i==GOMME?'<svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linejoin="round"><path d="M4 15 14 5l6 6-9 9H8Z" fill="#ffb3d1"/><path d="M9 10l6 6M4 21h16"/></svg>':''}</button>`).join('');
+$('outil').innerHTML=TAILLE.map((t,i)=>`<button data-w="${i}" aria-label="Crayon ${['fin','moyen','épais'][i]}"><i style="width:${[6,13,24][i]}px;height:${[6,13,24][i]}px"></i></button>`).join('')+'<button id="und">Annuler</button><button id="vid">Tout effacer</button>';
+function outils(){for(const b of document.querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c==encre);for(const b of document.querySelectorAll('[data-w]'))b.setAttribute('aria-pressed',b.dataset.w==taille);$('cn').textContent=end?ENCRE[encre][0]:'En pause. Touche « Reprendre » pour continuer.';$('und').disabled=!Z.g?.ops.length||!end;$('vid').disabled=!utiles(Z.g?.ops||[]).length||!end}
+$('coul').onclick=e=>{const b=e.target.closest('[data-c]');if(b){encre=+b.dataset.c;outils()}};
+$('outil').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=Z.g;if(b.dataset.w)taille=+b.dataset.w;else if(b.id=='und')g.ops.pop();else if(b.id=='vid')g.ops.push({x:1});if(!b.dataset.w){peindre(cv,g.ops);envoyer({t:'ops',ops:g.ops});save()}outils()};
+const pt=e=>{const r=cv.getBoundingClientRect(),b=4;return[Math.round((e.clientX-r.left-b)/(r.width-2*b)*1000),Math.round((e.clientY-r.top-b)/(r.height-2*b)*1000)]};
+const diffuse=f=>{const n=performance.now();if(cur&&(f||n-envoi>50)){envoi=n;envoyer({t:'op',i:Z.g.ops.length-1,op:cur})}};
+cv.addEventListener('pointerdown',e=>{if(!end||doigt!=null||e.button)return;e.preventDefault();doigt=e.pointerId;try{cv.setPointerCapture(doigt)}catch{}cur={c:encre,w:encre==GOMME?TAILLE[taille]*2.5|0:TAILLE[taille],p:pt(e)};Z.g.ops.push(cur);trait(cv.getContext('2d'),cur);diffuse(true)});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!=doigt||!cur)return;const L=e.getCoalescedEvents?.()||[];for(const x of L.length?L:[e]){const[a,b]=pt(x),p=cur.p,n=p.length;if(Math.hypot(a-p[n-2],b-p[n-1])>=4)p.push(a,b)}
+ if(cur.p.length>3000){const p=cur.p;cur={c:cur.c,w:cur.w,p:p.slice(-2)};Z.g.ops.push(cur)}
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(cur)trait(cv.getContext('2d'),cur)});diffuse()});
+function lever(e){if(e&&e.pointerId!=doigt)return;if(cur){diffuse(true);cur=null;peindre(cv,Z.g.ops);outils();save()}doigt=null}
+for(const x of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(x,lever);
+for(const x of['touchstart','touchmove'])cv.addEventListener(x,e=>e.preventDefault(),{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
+const obs=new ResizeObserver(()=>{if(Z.scr=='dessin'&&Z.g&&!cur)peindre(cv,Z.g.ops)});obs.observe(cv);
+
+/* ---------- le temps ---------- */
+let end=0,iv=0,ac=null;
+const beep=(f,at,d=.18)=>{try{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.25,ac.currentTime+at);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+at+d);o.connect(v).connect(ac.destination);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+d)}catch{}};
+const reste=()=>end?Math.max(0,end-Date.now()):Z.g.left;
+function go(){end=Date.now()+Z.g.left;clearInterval(iv);iv=setInterval(tick,200)}
+function halte(){if(!end)return;lever();Z.g.left=reste();end=0;clearInterval(iv)}
+function tick(){const g=Z.g,a=Math.ceil(g.left/1000);g.left=reste();const s=Math.ceil(g.left/1000);if(s!=a){if(s<=5&&s)beep(660,0,.09);horloge();if(!cur)save()}if(g.left<=0){halte();for(const k of[0,.22,.44])beep(440,k,.2);try{navigator.vibrate?.([300,120,300])}catch{}suite()}}
+const mmss=s=>s<100?String(s):`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function horloge(){$('clk').textContent=mmss(Math.ceil(reste()/1000))}
+function dessin(){horloge();cache();$('pau').textContent=end?'Pause':'Reprendre';$('fini').textContent=live()?'Quelqu\'un a trouvé !':'J\'ai fini mon dessin';outils();requestAnimationFrame(()=>peindre(cv,Z.g.ops))}
+$('pau').onclick=()=>{if(end)halte();else go();dessin();envoyerEtat();save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(end){halte();dessin();envoyerEtat();save()}}else if(live()&&Z.code&&!conn?.open)relier()});
+const mem=$('mem'),cache=()=>{mem.textContent='Mon mot'};mem.addEventListener('pointerdown',e=>{e.preventDefault();mem.textContent=Z.g.w});for(const x of['pointerup','pointercancel','pointerleave','blur'])mem.addEventListener(x,cache);mem.addEventListener('contextmenu',e=>e.preventDefault());
+$('fini').onclick=()=>{halte();suite()};
+function suite(){const g=Z.g;if(live()){g.ok=[];return show('rep')}g.q=autres(g);g.k=0;relais('devine','Regarde le dessin et devine',g.q[0])}
+
+/* ---------- deviner sans projection ---------- */
+const nu=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9 ]/g,' ').split(' ').filter(x=>x&&!['le','la','les','l','un','une','des','du','de','d','a','au','se','s','faire'].includes(x)).map(x=>x.length>3?x.replace(/[sx]$/,''):x).join('');
+function ecart(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
+const juste=(r,w)=>{const a=nu(r),b=nu(w);return!!a&&(a==b||ecart(a,b)<=(b.length>8?2:b.length>4?1:0))};
+function devine(){const g=Z.g,i=g.q[g.k];$('dq').textContent=`Qu'est-ce que ${g.N[g.m]} a dessiné ?`;$('df').innerHTML=feuille(g.ops);$('dbox').innerHTML=`<input id="di" name="r${uid()}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ma réponse" placeholder="Ma réponse">`;
+ const f=$('di'),chk=()=>{$('dok').disabled=!g.rep[i].trim()};f.value=g.rep[i];f.oninput=()=>{g.rep[i]=f.value;chk();save()};f.onkeydown=e=>{if(e.key=='Enter')f.blur()};chk();for(const t of[0,60,250,700])setTimeout(()=>{if(f.isConnected&&f.value!==g.rep[i])f.value=g.rep[i]},t)}
+function repondu(){const g=Z.g,i=g.q[g.k];document.activeElement?.blur();g.rep[i]=g.rep[i].replace(/\s+/g,' ').trim();if(++g.k<g.q.length)return relais('devine',`${g.N[i]} a répondu. À toi de deviner`,g.q[g.k]);g.ok=autres(g).filter(j=>juste(g.rep[j],g.w));show('rep')}
+$('dok').onclick=repondu;$('dno').onclick=()=>{Z.g.rep[Z.g.q[Z.g.k]]='';repondu()};
+
+/* ---------- réponses et points ---------- */
+const rk=(g,small)=>g.N.map((_,i)=>i).sort((a,b)=>g.score[b]-g.score[a]).map(i=>`<li><b>${1+g.score.filter(x=>x>g.score[i]).length}</b>${ava(g.A[i])}<div><b>${esc(g.N[i])}</b><small>${small(i)}</small></div><span class="big">${g.score[i]}</span></li>`).join('');
+function rep(){const g=Z.g,r=g.rev,l=live(),fin=g.n+1>=g.tot;$('rw').hidden=l&&!r;$('rp1').textContent=`${g.N[g.m]} a dessiné`;$('rmot').textContent=g.w;$('rf').innerHTML=feuille(g.ops);
+ $('rq2').textContent=r?(g.ok.length?`${and(g.ok.map(i=>g.N[i]))} ${g.ok.length>1?'ont':'a'} trouvé !`:'Personne n\'a trouvé !'):l?'Qui a trouvé en premier ? Touche son nom, ou personne.':'Touche une réponse pour corriger.';
+ $('rl').innerHTML=r&&l?'':autres(g).map(i=>{const k=g.ok.includes(i);return`<button data-i="${i}" aria-pressed="${k}" ${r?'disabled':''}>${ava(g.A[i])}<span>${esc(g.N[i])}${l?'':`<small style="display:block;font-weight:500">${esc(g.rep[i])||'Aucune idée'}</small>`}</span><small>${k?'✓ Trouvé':l?'':'Raté'}</small></button>`}).join('');
+ $('rbox').hidden=!r;if(r)$('rrk').innerHTML=rk(g,i=>`+${g.gain[i]} ce tour${i==g.m?', dessinateur':''}`);
+ $('nxt').textContent=!r?(l&&!g.ok.length?'Personne n\'a trouvé':'Compter les points'):fin?'Voir la galerie':'Dessin suivant';$('ret').hidden=r||!l||g.left<=0;$('stop').hidden=!r||fin}
+$('rl').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||Z.g.rev)return;const g=Z.g,i=+b.dataset.i;g.ok=g.ok.includes(i)?g.ok.filter(x=>x!=i):live()?[i]:[...g.ok,i];rep();save()};
+$('ret').onclick=()=>{Z.g.ok=[];go();show('dessin')};
+$('nxt').onclick=()=>{const g=Z.g;if(!g.rev){g.gain=g.N.map((_,i)=>i==g.m?g.ok.length:g.ok.includes(i)?2:0);g.gain.forEach((p,i)=>g.score[i]+=p);for(const i of g.ok)g.found[i]++;g.drawn[g.m]+=g.ok.length;g.gal.push({w:g.w,m:g.m,ops:utiles(g.ops),ok:g.ok.length});g.rev=true;return show('rep')}
+ if(++g.n>=g.tot)return finir(g);g.m=(g.m+1)%g.N.length;tourner(g)};
+$('stop').onclick=()=>ask('Terminer la partie ?','Le pointage actuel devient le résultat final.','Terminer',()=>{Z.g.n++;finir(Z.g)});
+const gagne=g=>{const m=Math.max(...g.score);return g.N.map((_,i)=>i).filter(i=>g.score[i]==m)};
+function finir(g){if(!g.done){g.done=true;const W=gagne(g);g.ids.forEach((id,i)=>{const s=P(id)?.gb;if(!s)return;s.games++;if(W.length<g.N.length&&W.includes(i))s.wins++;s.pts+=g.score[i];s.found+=g.found[i];s.drawn+=g.drawn[i]})}show('end')}
+function fin(){const g=Z.g,W=gagne(g);$('et').textContent=W.length>1?`Égalité entre ${and(W.map(i=>g.N[i]))} !`:`${g.N[W[0]]} gagne !`;$('win').innerHTML=W.slice(0,3).map(i=>ava(g.A[i])).join('');
+ $('erk').innerHTML=rk(g,i=>`${pl(g.found[i],'mot')} trouvé${g.found[i]>1?'s':''}, ${g.drawn[i]} ${g.drawn[i]>1?'fois compris':'fois compris'}`);
+ $('gal').innerHTML=g.gal.map((x,k)=>`<figure>${feuille(x.ops)}<figcaption>${esc(x.w)}, par ${esc(g.N[x.m])}<br><span class="note" style="color:inherit">${x.ok?`Trouvé par ${pl(x.ok,'personne')}`:'Personne n\'a trouvé'}</span></figcaption><button data-g="${k}">Garder l'image</button></figure>`).join('')}
+$('gal').onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=Z.g,x=g.gal[+b.dataset.g],c=document.createElement('canvas');c.width=1000;c.height=1120;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,1000,1000);for(const o of utiles(x.ops))trait(t,o);t.fillStyle='#ff9a4d';t.fillRect(0,1000,1000,120);t.fillStyle='#141414';t.font='58px "Caveat Brush",sans-serif';t.textAlign='center';t.fillText(`${x.w}, par ${g.N[x.m]}`,500,1080,960);
+ const bl=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([bl],'gribouillis.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(x){if(x.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='gribouillis.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+/* ---------- classement ---------- */
+function stats(){const A=S.roster.filter(p=>p.gb.games).sort((a,b)=>b.gb.pts-a.gb.pts);$('nostat').hidden=!!A.length;$('zero').hidden=!A.length;
+ $('rank').innerHTML=A.map(p=>{const s=p.gb;return`<li><b>${1+A.filter(x=>x.gb.pts>s.pts).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${pl(s.games,'partie')}, ${pl(s.wins,'victoire')}</small></div><span class="big">${s.pts}</span><details><summary>Statistiques</summary><dl><dt>Mots trouvés</dt><dd>${s.found}</dd><dt>Fois où ses dessins ont été compris</dt><dd>${s.drawn}</dd></dl></details></li>`}).join('')}
+$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');
+$('zero').onclick=()=>ask('Effacer les statistiques ?','Les statistiques du gribouillis de tous les joueurs seront effacées. Celles des autres jeux restent.','Effacer',()=>{for(const p of S.roster)for(const k of GB)p.gb[k]=0;show('stat')});
+const quit=()=>ask('Quitter la partie ?','La partie en cours sera perdue. Les joueurs et leurs statistiques restent.','Quitter',()=>{Z.g=null;show('set')});
+for(const b of document.querySelectorAll('.qt'))b.onclick=quit;$('rq').onclick=quit;
+$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>{Z.g=null;show('set')};
+
+/* ---------- branchement ---------- */
+Object.assign(Jeu,{st:Z,opts,quit,ecran:'mot',maxi:100,marge:18,pick(){},after(){},last:'',save(){localStorage.setItem(GK,JSON.stringify(Z))},vu(){if(Z.scr=='mot')mot()},
+ crowd(){const a=S.table.map(id=>ava(P(id).av));return a.slice(0,2).join('')+CROQUIS+a.slice(2,4).join('')},
+ cover:`<svg id="hidemask" viewBox="0 0 100 100" style="width:min(40%,140px)"><g transform="rotate(38 50 50)"><path d="M36 14H64V66H36Z" fill="#ffd02e" ${K}/><path d="M45 14V66M55 14V66" stroke="#141414" stroke-width="2"/><path d="M36 14V4Q50-4 64 4V14Z" fill="#ff8fc0" ${K}/><path d="M36 66 50 96 64 66Z" fill="#f6cfae" ${K}/><path d="M45 85 50 96 55 85Z" fill="#141414"/></g></svg>`,
+ card:g=>`<span id="lab">Dessine</span>${word(g.w)}`,
+ render(scr){document.body.style.background='';const g=Z.g;if(g)for(const h of document.querySelectorAll('.hd'))h.textContent=`Dessin ${Math.min(g.n+1,g.tot)} sur ${g.tot}`;
+  if(scr=='relais'){passe();document.body.style.background='var(--c)'}({mot,dessin,devine,rep,end:fin,stat:stats})[scr]?.();envoyerEtat()}});
+show(Z.scr=='stat'?'stat':Z.g&&!['set','av'].includes(Z.scr)?Z.scr:'set');if(live()&&Z.code)relier();
+}
+</script>
+</body>
+</html>

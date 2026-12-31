@@ -8,6 +8,8 @@ Jeux de groupe en français, à jouer sur un seul appareil : https://tomtommusic
 - `loup-garou.html` : Le loup-garou, avec maître du jeu.
 - `boulette.html` : La boulette, en équipes.
 - `dictionnaire.html` : Le dictionnaire. Les mots rares sont dans `dico.js`, au format `mot|nature|définition`.
+- `gribouillis.html` : Le gribouillis, jeu de dessin. `dessin.js` contient le moteur de dessin.
+- `ecran.html` : l'écran de projection du gribouillis. Le téléphone s'y relie avec un code (PeerJS, licence MIT) : les dessins vont d'un appareil à l'autre, le serveur public de PeerJS sert seulement à les mettre en contact.
 
 ## Partagé par les jeux
 - `commun.js` : avatars, joueurs, groupes, éditeur, sauvegarde, cartes secrètes. Chaque jeu se branche avec l'objet `Jeu`.
@@ -16,6 +18,6 @@ Jeux de groupe en français, à jouer sur un seul appareil : https://tomtommusic
 
 Les joueurs, les groupes et les statistiques sont gardés dans le navigateur (`localStorage`, clé `imposteurs-v2`). La partie de loup-garou en cours est dans `loup-garou-v1`, celle de boulette dans `boulette-v1`, celle du dictionnaire dans `dictionnaire-v1`.
 
-Points de sauvegarde : branches `v1-imposteur-seul` (avant le loup-garou) et `v2-deux-jeux` (avant la boulette), `v3-trois-jeux` (avant le dictionnaire).
+Points de sauvegarde : branches `v1-imposteur-seul` (avant le loup-garou) et `v2-deux-jeux` (avant la boulette), `v3-trois-jeux` (avant le dictionnaire), `v4-quatre-jeux` (avant le gribouillis).
 
-Polices Bowlby One, Figtree, Grenze Gotisch, Titan One et Abril Fatface : licence SIL Open Font License.
+Polices Bowlby One, Figtree, Grenze Gotisch, Titan One, Abril Fatface et Caveat Brush : licence SIL Open Font License.

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Écran de projection</title>
+<meta name="description" content="Affiche en direct les dessins du gribouillis sur une télé, un ordinateur ou une tablette.">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ff9a4d">
+<link rel="stylesheet" href="commun.css">
+<style>
+@font-face{font-family:"Caveat Brush";src:url(caveat.woff2) format("woff2");font-display:swap}
+:root{--y:#ff9a4d;--tile:#ffe3cc;--tf:"Caveat Brush",cursive}
+body{overflow:hidden}
+#e{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;padding:3vh 3vw;align-items:center}
+#e.seul{grid-template-columns:minmax(0,1fr);text-align:center}
+#f{height:min(94vh,62vw);width:min(94vh,62vw)}#f .feuille{display:block;width:100%;height:100%;background:#fff;border:6px solid #141414;border-radius:24px}
+.seul #f{display:none}
+#d{display:grid;gap:2vh;justify-items:start}.seul #d{justify-items:center}
+#d h1{font-size:clamp(34px,6.500vw,120px);line-height:.95;overflow-wrap:anywhere}#d p{font-size:clamp(17px,2vw,34px);font-weight:700;line-height:1.3}
+#t{font:900 clamp(60px,13vw,240px)/.9 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#a svg{width:min(18vw,26vh)}.seul #a svg{width:min(40vw,40vh)}
+#code{font:900 clamp(64px,17vw,300px)/1 Figtree,sans-serif;letter-spacing:.08em;background:#fff;border:6px solid #141414;border-radius:30px;padding:2vh 3vw 2vh 4vw}
+#sc{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:1vh}#sc li{display:flex;align-items:center;gap:1vw;background:#fff;border:4px solid #141414;border-radius:16px;padding:.6vh 1vw;font-weight:800;font-size:clamp(16px,1.800vw,30px)}#sc svg{width:clamp(28px,3vw,54px)}#sc b{margin-left:auto}
+#g{display:flex;flex-wrap:wrap;justify-content:center;gap:1.500vw}#g .feuille{width:min(26vw,33vh);height:auto;background:#fff;border:5px solid #141414;border-radius:16px}#g span{display:block;font-weight:800;font-size:clamp(14px,1.500vw,26px);margin-top:.5vh}
+#n{position:fixed;right:14px;bottom:8px;font-size:14px;font-weight:800}
+@media(max-aspect-ratio:1/1){body{overflow:auto}#e{grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;text-align:center}#d{justify-items:center}#f{width:94vw;height:94vw}}
+</style>
+</head>
+<body>
+<main id="e" class="seul"><div id="f"></div><div id="d"></div></main><p id="n" role="status"></p>
+<script src="commun.js"></script>
+<script src="dessin.js"></script>
+<script src="peerjs.min.js"></script>
+<script>
+{
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let code='',peer=null,relie=false,m={phase:'attente'},ops=[],fin=0,bc=null;
+const txt=(v,n=40)=>esc(String(v??'').slice(0,n)),av=a=>ava(clean({av:a}).av);
+const note=t=>{$('n').textContent=t};
+const nouveau=()=>Array.from({length:5},()=>AL[rnd(AL.length)]).join('');
+function poser(plein,html){$('e').className=plein?'':'seul';$('d').innerHTML=html;if(plein)$('f').innerHTML=feuille(ops)}
+function redessine(){if(!$('e').className)$('f').innerHTML=feuille(ops)}
+const pts=()=>`<ol id="sc">${(Array.isArray(m.sc)?m.sc:[]).slice(0,30).filter(Array.isArray).sort((a,b)=>b[1]-a[1]).slice(0,8).map(s=>`<li>${av(s[2])}${txt(s[0])}<b>${+s[1]||0}</b></li>`).join('')}</ol>`;
+function affiche(){const p=m.phase;
+ if(p=='pret')poser(false,`<div id="a">${av(m.av)}</div><h1>${txt(m.n)} va dessiner</h1><p>Dessin ${+m.no||1} sur ${+m.tot||1}. Préparez-vous à deviner !</p>`);
+ else if(p=='dessin'){poser(true,`<div id="t"></div><div id="a">${av(m.av)}</div><h1>${txt(m.n)}</h1><p id="ps">${m.run?'Devinez à voix haute !':'En pause'}</p>`);temps()}
+ else if(p=='choix')poser(true,'<h1>Qui a trouvé ?</h1>');
+ else if(p=='fin'){const o=(Array.isArray(m.ok)?m.ok:[]).map(x=>String(x).slice(0,40));poser(true,`<p>C'était</p><h1>${txt(m.mot,60)}</h1><p>${o.length?`${esc(and(o))} ${o.length>1?'ont':'a'} trouvé !`:'Personne n\'a trouvé !'}</p>${pts()}`)}
+ else if(p=='final')poser(false,`<h1>La galerie</h1><div id="g">${(Array.isArray(m.gal)?m.gal:[]).slice(0,6).map(x=>`<div>${feuille((Array.isArray(x?.ops)?x.ops:[]).map(propre).filter(Boolean))}<span>${txt(x?.w,60)}</span></div>`).join('')}</div>${pts()}`);
+ else poser(false,relie?'<h1>Écran relié !</h1><p>Commence la partie sur le téléphone.</p>':`<h1>Le gribouillis</h1><p>Sur le téléphone, choisis « Projection en direct » et écris ce code :</p><div id="code">${code||'…'}</div>`)}
+function temps(){const e=$('t');if(!e||m.phase!='dessin')return;const s=Math.ceil((m.run?Math.max(0,fin-Date.now()):+m.left||0)/1000);e.textContent=s<100?s:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+setInterval(temps,200);
+function recu(x){if(!x||typeof x!='object')return;
+ if(x.t=='etat'){relie=true;m=x;ops=(Array.isArray(x.ops)?x.ops:[]).slice(0,5000).map(propre).filter(Boolean);fin=Date.now()+(+x.left||0);affiche()}
+ else if(x.t=='ops'&&Array.isArray(x.ops)){ops=x.ops.slice(0,5000).map(propre).filter(Boolean);redessine()}
+ else if(x.t=='op'){const i=x.i|0,o=propre(x.op);if(o&&i>=0&&i<=ops.length&&i<5000){ops[i]=o;redessine()}}}
+function ouvrir(){code=code||nouveau();if(!window.Peer)return note('Connexion impossible : recharge la page.');peer=new Peer(PREFIXE+code.toLowerCase());affiche();
+ peer.on('open',()=>note('Prêt'));peer.on('connection',c=>{c.on('open',()=>{relie=true;note('Téléphone relié');if(m.phase=='attente')affiche()});c.on('data',recu);c.on('close',()=>note('Téléphone déconnecté. Il se reliera tout seul.'))});
+ peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},2000));
+ peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();code='';ouvrir()}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){note('Pas de connexion Internet. Nouvel essai…');setTimeout(()=>{if(peer.destroyed)ouvrir()},4000)}})}
+try{bc=new BroadcastChannel('gribouillis');bc.onmessage=e=>{if(e.data?.t=='tel')bc.postMessage({t:'allo'});else recu(e.data)};bc.postMessage({t:'allo'})}catch{}
+const veille=async()=>{try{await navigator.wakeLock?.request('screen')}catch{}};veille();document.addEventListener('visibilitychange',()=>{if(!document.hidden)veille()});
+affiche();ouvrir();
+}
+</script>
+</body>
+</html>
