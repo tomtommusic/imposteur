@@ -111,7 +111,7 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:12px}
 .who{display:flex;align-items:center;gap:14px}.who>div:first-child{width:96px;flex:none}.who h1{font-size:clamp(28px,8vw,40px)}
-#card{flex:1;min-height:320px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--b);color:#fff;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+#card{flex:1;min-height:320px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--m,none) 0 0/var(--z,auto) var(--c,#1743c9);color:var(--f,#fff);position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
 #card *{pointer-events:none}
 #sec{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px 14px;text-align:center;width:100%}
 #sec{min-height:0;gap:clamp(8px,2.2vh,20px)}
@@ -337,7 +337,7 @@ function show(scr){
  const g=S.g;
  if(scr=='set'){names();opts();$('own').value=S.own}
  if(scr=='av')editor(1);
- if(scr=='pass'){$('cnt').textContent=g.again?'Revoir sa carte':`Carte ${g.i+1} sur ${g.N.length}`;$('quit').hidden=g.again;$('pav').innerHTML=ava(g.A[g.i]);$('pname').textContent=g.N[g.i];
+ if(scr=='pass'){paint(g.i);$('cnt').textContent=g.again?'Revoir sa carte':`Carte ${g.i+1} sur ${g.N.length}`;$('quit').hidden=g.again;$('pav').innerHTML=ava(g.A[g.i]);$('pname').textContent=g.N[g.i];
   $('next').disabled=!g.seen;$('next').textContent=g.again?'Retour à la partie':g.i==g.N.length-1?'Commencer la partie':'Joueur suivant'}
  if(scr=='go'){$('gav').innerHTML=ava(g.A[g.first]);$('gname').textContent=g.N[g.first];const n=g.imps.length;$('gn').textContent=n>1?`${n} imposteurs se cachent parmi vous.`:'Un imposteur se cache parmi vous.'}
  if(scr=='vote')vote();
@@ -377,8 +377,13 @@ $('brest').onclick=()=>{let d;try{d=JSON.parse($('bk').value)}catch{}if(!Array.i
  const R=[...new Map(d.roster.slice(0,300).map(clean).map(p=>[p.id,p])).values()];
  ask('Restaurer cette sauvegarde ?',`${pl(R.length,'joueur')} dans la sauvegarde. Les joueurs qui portent le même identifiant seront remplacés, les autres restent.`,'Restaurer',()=>{for(const p of R){const i=S.roster.findIndex(x=>x.id==p.id);i<0?S.roster.push(p):S.roster[i]=p}if(S.table.every(id=>!P(id).name.trim()&&!P(id).st.games)&&R.length>2){const T=S.table;S.table=R.slice(0,30).map(p=>p.id);S.roster=S.roster.filter(p=>!T.includes(p.id)||S.table.includes(p.id))}for(const x of(Array.isArray(d.groups)?d.groups:[]).slice(0,100).map(cleanG).filter(x=>x.ids.length)){const i=S.groups.findIndex(y=>y.id==x.id);i<0?S.groups.push(x):S.groups[i]=x}if(typeof d.own=='string'&&d.own&&!S.own)S.own=d.own;$('bmsg').textContent='Sauvegarde restaurée.';show('stat')})};
 
+/* ---------- couleur de carte : une couleur et un motif par place à la table (30 combinaisons uniques) ---------- */
+const CARD=[['#1743c9',1],['#ffa3c4',0],['#17693f',1],['#ff8126',0],['#6a35b0',1],['#92d3ff',0],['#b92a1a',1],['#a9eec6',0],['#0a6f78',1],['#d9b8ff',0]];
+const MOT=[k=>[`radial-gradient(${k} 5px,transparent 5.500px)`,'34px 34px'],k=>[`repeating-linear-gradient(45deg,${k} 0 12px,transparent 12px 34px)`,'auto'],k=>[`conic-gradient(${k} 25%,transparent 0 50%,${k} 0 75%,transparent 0)`,'64px 64px'],k=>[`repeating-linear-gradient(0deg,${k} 0 10px,transparent 10px 36px)`,'auto'],k=>[`repeating-linear-gradient(90deg,${k} 0 10px,transparent 10px 36px)`,'auto']];
+const paint=i=>{const[c,w]=CARD[i%10],[m,z]=MOT[(i+(i/10|0))%5](w?'#ffffff24':'#0000001c'),e=$('s-pass').style;for(const[k,v]of[['c',c],['f',w?'#fff':'#141414'],['m',m],['z',z]])e.setProperty('--'+k,v)};
+
 /* ---------- carte secrète : visible seulement pendant l'appui ---------- */
-const card=$('card'),COVER='<svg id="hidemask" viewBox="0 0 120 56"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>';
+const card=$('card'),COVER='<svg id="hidemask" viewBox="0 -2 120 60"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414" stroke="currentColor" stroke-width="2.500"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>';
 var held=false;
 function reveal(){
  const g=S.g;if(!g||held||S.scr!='pass')return;held=true;
