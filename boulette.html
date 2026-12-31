@@ -33,8 +33,8 @@
 .count{display:flex;align-items:center;justify-content:space-between;gap:12px}.count .row{gap:12px;flex:none}.count .big{font-size:30px;min-width:1.5em;text-align:center}
 #rl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:8px 8px 8px 12px;overflow-wrap:anywhere}.rd small{display:block;font-size:14px;line-height:1.3;color:var(--mut)}
 #s-av .o button{background:var(--tile)}#s-av .o button.c{background:var(--k,none)}
-.slip{display:flex;gap:8px}.slip input{background:#fff;transform:rotate(-.4deg)}.slip:nth-child(even) input{transform:rotate(.5deg)}
-.slip button{flex:none;padding:0 14px}
+.slip{display:flex;gap:8px}.slip input{background:#fff}
+.slip input:not(:focus):not(.vu):not(:placeholder-shown){-webkit-text-security:disc}.slip button{flex:none;padding:0 14px}
 .rule{background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:16px;text-align:center}.rule .big{font-size:clamp(30px,9vw,44px);margin:4px 0 6px}
 .sc{display:grid;gap:8px}.sc div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--w);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;overflow-wrap:anywhere}.sc div.on{background:var(--ink);color:#fff}.sc .big{font-size:28px;flex:none;overflow-wrap:normal}#secn{width:84px;flex:none;padding:6px 2px;text-align:center;font-weight:900;font-size:24px;appearance:textfield;-moz-appearance:textfield}#secn::-webkit-inner-spin-button{appearance:none}
 #clk{font:900 clamp(52px,17vw,76px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
@@ -68,8 +68,9 @@
 
 <main id="s-mots" class="play" hidden>
   <div class="head"><span id="mc"></span><button id="mq">Quitter</button></div>
-  <div class="who"><div id="mav"></div><div><p>Passe l'appareil à</p><h1 id="mn"></h1></div></div>
-  <p style="font-weight:800">Écris tes mots en secret : une personne connue, un objet, un film, une blague entre vous…</p>
+  <div class="who"><div id="mav"></div><div><p id="mp"></p><h1 id="mn"></h1></div></div>
+  <div class="rule" id="mg"></div>
+  <p id="mh" style="font-weight:800">Écris tes mots en secret : une personne connue, un objet, un film, une blague entre vous… Chaque mot se cache dès que tu passes au suivant.</p>
   <div id="ml" style="display:grid;gap:12px"></div><div style="flex:1"></div>
   <button class="go" id="mok">Mettre dans le chapeau</button>
 </main>
@@ -167,13 +168,22 @@ function deal(){
  if(B.src=='nous')return show('mots');B.g.W=bank(ids.length*B.per);begin(B.g)}
 function begin(g){g.bag=shuffle(g.W.map((_,i)=>i));who(g);show('avant')}
 function who(g){const L=g.ids.map((_,i)=>i).filter(i=>g.T[i]==g.t);g.p=L[g.pp[g.t]%L.length]}
-function mots(){const g=B.g;$('mc').textContent=`${g.i+1} sur ${g.N.length}`;$('mav').innerHTML=ava(g.A[g.i]);$('mn').textContent=g.N[g.i];
- $('ml').innerHTML=g.draft.map((w,k)=>`<div class="slip"><input id="w${k}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="${k<g.per-1?'next':'done'}" aria-label="Mot ${k+1}" placeholder="Mot ${k+1}" value="${esc(w)}"><button data-k="${k}" aria-label="Suggérer le mot ${k+1}">Suggérer</button></div>`).join('');chk()}
+// Deux temps : d'abord un écran neutre sans aucun mot, puis l'écriture quand le joueur confirme que c'est lui.
+function mots(){const g=B.g,n=g.N[g.i],w=!!g.pret;$('ml').replaceChildren();$('mc').textContent=`Joueur ${g.i+1} sur ${g.N.length}`;$('mav').innerHTML=ava(g.A[g.i]);$('mp').textContent=w?'Mots secrets de':'Passe l\'appareil à';$('mn').textContent=n;
+ $('mg').hidden=w;$('mg').textContent=g.i?`Les mots de ${g.N[g.i-1]} sont cachés dans le chapeau.`:'Chacun son tour, vous allez écrire vos mots en secret.';$('mh').hidden=!w;
+ if(!w){$('mok').disabled=false;$('mok').textContent=`Je suis ${n}`;return}
+ $('mok').textContent='Mettre dans le chapeau';
+ // Un nom de champ unique empêche le navigateur de remettre le texte du joueur précédent.
+ $('ml').innerHTML=g.draft.map((w,k)=>`<div class="slip"><input id="w${k}" name="b${uid()}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="${k<g.per-1?'next':'done'}" aria-label="Mot ${k+1}" placeholder="Mot ${k+1}" value="${esc(w)}"><button data-k="${k}" aria-label="Suggérer le mot ${k+1}">Suggérer</button></div>`).join('');chk();
+ // Safari iOS peut réafficher l'ancien texte après coup : on réimpose le bon contenu.
+ for(const t of[0,60,250,700])setTimeout(remet,t)}
+const remet=()=>{if(B.scr!='mots'||!B.g?.pret)return;B.g.draft.forEach((w,k)=>{const f=$('w'+k);if(f&&f.value!==w)f.value=w})};
 const chk=()=>{$('mok').disabled=B.g.draft.some(w=>!w.trim())};
 $('ml').oninput=e=>{B.g.draft[+e.target.id.slice(1)]=e.target.value;chk();save()};
 $('ml').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('w'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
-$('ml').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k,g=B.g;g.draft[k]=bank(1,[...g.W,...g.draft])[0];$('w'+k).value=g.draft[k];chk();save()}};
-$('mok').onclick=()=>{const g=B.g;g.W.push(...g.draft.map(w=>w.trim()));g.draft=Array(g.per).fill('');if(++g.i>=g.N.length)begin(g);else show('mots')};
+$('ml').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k,g=B.g;g.draft[k]=bank(1,[...g.W,...g.draft])[0];const f=$('w'+k);f.value=g.draft[k];f.classList.add('vu');clearTimeout(f.t);f.t=setTimeout(()=>f.classList.remove('vu'),3000);chk();save()}};
+$('mok').onclick=()=>{const g=B.g;if(!g.pret){g.pret=true;return show('mots')}
+ document.activeElement?.blur();for(const f of $('ml').querySelectorAll('input'))f.value='';if(g.draft.some(w=>!w.trim()))return;g.pret=false;g.W.push(...g.draft.map(w=>w.trim()));g.draft=Array(g.per).fill('');if(++g.i>=g.N.length)begin(g);else show('mots')};
 
 /* ---------- le tour ---------- */
 const board=(g,on)=>g.tn.map((n,t)=>[n,t]).sort((a,b)=>g.score[b[1]]-g.score[a[1]]).map(([n,t])=>`<div class="${t===on?'on':''}"><span>${esc(n)}</span><span class="big">${g.score[t]}</span></div>`).join('');
