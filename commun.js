@@ -74,12 +74,16 @@ const ava=(v,mask,role)=>{
 const ball=(x,y,r,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r})"><path d="M-9-5-4-10 3-9 9-6 10 2 6 9-2 10-9 6-11 0Z" fill="#fff" ${K}/><path d="M-4-10-2-2-9 6M-2-2 6-1 9-6M6-1 3 5 6 9M3 5-2 10" fill="none" stroke="#141414" stroke-width="1.600" stroke-linejoin="round"/></g>`;
 const HATS=`<svg class="hat" viewBox="0 0 200 190" aria-hidden="true">${ball(62,44,1.7,10)}${ball(138,40,1.8,60)}${ball(100,20,1.9,-20)}${ball(28,20,1.2,40)}${ball(174,16,1.2,-30)}${ball(84,66,1.7,90)}${ball(120,66,1.7,150)}<ellipse cx="100" cy="82" rx="58" ry="13" fill="#2b2b2b" ${K}/>${ball(74,74,1.5,30)}${ball(104,72,1.6,-40)}${ball(130,75,1.4,80)}<path d="M42 82Q100 104 158 82L148 168H52Z" fill="#141414" ${K}/><path d="M50 146Q100 162 150 146L148 168Q100 180 52 168Z" fill="#ffd02e" ${K}/><path d="M56 98 63 138" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M12 168Q100 194 188 168 184 188 100 189 16 188 12 168Z" fill="#141414" ${K}/></svg>`;
 
+/* ---------- livre du dictionnaire ---------- */
+const tuile=(x,y,a,t,f)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="${f}" ${K}/><text y="8" text-anchor="middle" font-family="Abril Fatface,Georgia,serif" font-size="23" fill="${f=='#8c2332'?'#fff':'#141414'}">${t}</text></g>`;
+const LIVRE=`<svg class="hat" viewBox="0 0 220 190" aria-hidden="true">${tuile(46,52,-14,'Z','#fff')}${tuile(84,28,10,'É','#8c2332')}${tuile(126,42,-8,'?','#ffd02e')}${tuile(170,30,14,'A','#fff')}${tuile(108,78,6,'Œ','#fff')}<path d="M6 100Q60 84 110 106 160 84 214 100V182Q160 168 110 186 60 168 6 182Z" fill="#8c2332" ${K}/><path d="M16 92Q66 78 110 100V176Q66 156 16 170Z" fill="#fffaf0" ${K}/><path d="M204 92Q154 78 110 100V176Q154 156 204 170Z" fill="#fffaf0" ${K}/><g fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"><path d="M30 104Q50 99 62 101" stroke="#8c2332" stroke-width="6"/><path d="M30 117Q66 109 96 121M30 129Q66 121 96 133M30 141Q66 133 96 145M124 109Q154 97 190 104M124 121Q154 109 190 116M124 145Q154 133 190 140M124 157Q146 147 168 150"/><path d="M124 133Q146 124 160 125" stroke="#8c2332" stroke-width="6"/></g></svg>`;
+
 // Jeu : ce que chaque page fournit (st : son état, render, opts, card, etc.)
 const Jeu={};
 /* ---------- état et joueurs ---------- */
-const ST=['games','pts','imp','esc','gue','good','votes','team','wrong'],LG=['games','wins','wolf','wwins','surv','mj'],BL=['games','wins','found','best','turns'];
-const clean=p=>{const v={},st={},lg={},bl={};for(const[k,,l]of PARTS){const n=Math.floor(+p?.av?.[k]);v[k]=n>=0&&n<l.length?n:0}for(const k of ST)st[k]=Math.max(0,Math.floor(+p?.st?.[k])||0);for(const k of LG)lg[k]=Math.max(0,Math.floor(+p?.lg?.[k])||0);for(const k of BL)bl[k]=Math.max(0,Math.floor(+p?.bl?.[k])||0);
- return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st,lg,bl}};
+const ST=['games','pts','imp','esc','gue','good','votes','team','wrong'],LG=['games','wins','wolf','wwins','surv','mj'],BL=['games','wins','found','best','turns'],DC=['games','wins','pts','found','fooled','votes'];
+const clean=p=>{const v={},st={},lg={},bl={},dc={};for(const[k,,l]of PARTS){const n=Math.floor(+p?.av?.[k]);v[k]=n>=0&&n<l.length?n:0}for(const k of ST)st[k]=Math.max(0,Math.floor(+p?.st?.[k])||0);for(const k of LG)lg[k]=Math.max(0,Math.floor(+p?.lg?.[k])||0);for(const k of DC)dc[k]=Math.max(0,Math.floor(+p?.dc?.[k])||0);for(const k of BL)bl[k]=Math.max(0,Math.floor(+p?.bl?.[k])||0);
+ return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st,lg,bl,dc}};
 const uid=()=>'p'+rnd(2**31).toString(36)+rnd(2**31).toString(36);
 const mk=(name='')=>{const av=rav();if(av.a==3||av.a==4)av.a=0;return clean({name,av})};
 let S={roster:[],table:[],ses:{},imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null,tab:0,groups:[],grp:null},editId=null;
@@ -151,7 +155,11 @@ $('tablebox').innerHTML=`<h2>Les groupes</h2><p class="note" id="gnote"></p><div
       <h2 style="margin-top:18px">Autour de la table</h2><p class="note">Dans l'ordre où l'appareil va circuler. Touche un personnage pour le modifier.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Nouveau joueur</button>
       <div id="savedbox"><p style="font-weight:800;margin:8px 0">Joueurs sauvegardés</p><div id="saved" class="chips"></div></div>`;
 $('backup').outerHTML=`<details class="box"><summary>Copie de sauvegarde</summary><p class="note">Les joueurs, leurs groupes et leurs statistiques de tous les jeux sont gardés dans ce navigateur, sur cet appareil. Copie ce texte dans tes notes pour les récupérer plus tard ou les transférer sur un autre appareil.</p><textarea id="bk" rows="4" style="margin:10px 0" aria-label="Texte de sauvegarde"></textarea><div class="btns"><button id="bcopy">Copier ma sauvegarde</button><button id="brest">Restaurer à partir du texte</button></div><p id="bmsg" role="status" style="font-weight:800;margin-top:8px"></p></details>`;
-document.body.insertAdjacentHTML('beforeend',`<main id="s-av" class="play" hidden>
+document.body.insertAdjacentHTML('beforeend',`<main id="s-relais" class="play" hidden>
+  <div class="head"><span id="ri"></span><button id="rq">Quitter</button></div>
+  <div class="scene"><p id="rp">Passe l'appareil à</p><div id="rav"></div><h1 id="rnom"></h1><p id="rt"></p></div>
+  <button class="go" id="rok"></button>
+</main><main id="s-av" class="play" hidden>
   <div id="prev"><div><div id="pic"></div><div class="side"><input id="avn" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Nom du joueur" placeholder="Nom du joueur"><button id="avr">Au hasard</button><button id="avok" class="go" style="min-height:50px;font-size:17px">Terminé</button></div></div></div>
   <div id="opts"><div><div id="ol" style="display:grid;gap:20px"></div><button id="avdel">Supprimer ce joueur</button></div></div>
 </main>

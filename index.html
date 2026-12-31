@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soirée jeux</title>
-<meta name="description" content="Des jeux de groupe en français, à jouer sur un seul appareil : Trouvez les imposteurs, Le loup-garou et La boulette.">
+<meta name="description" content="Des jeux de groupe en français, à jouer sur un seul appareil : Trouvez les imposteurs, Le loup-garou, La boulette et Le dictionnaire.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:title" content="Soirée jeux">
-<meta property="og:description" content="L'imposteur, le loup-garou et la boulette, en groupe, sur un seul appareil.">
+<meta property="og:description" content="L'imposteur, le loup-garou, la boulette et le dictionnaire, en groupe, sur un seul appareil.">
 <meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-menu.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Un imposteur masqué, un loup-garou et un chapeau rempli de boulettes">
+<meta property="og:image:alt" content="Un imposteur masqué, un loup-garou, un chapeau rempli de boulettes et un dictionnaire">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -22,9 +22,10 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="commun.css">
 <style>
+@font-face{font-family:"Abril Fatface";src:url(abril.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Titan One";src:url(titan.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Grenze Gotisch";font-weight:100 900;src:url(grenze.woff2) format("woff2");font-display:swap}
-body{background:#fff;display:grid;grid-template-rows:auto 1fr 1fr 1fr;min-height:100%;height:auto}
+body{background:#fff;display:grid;grid-template-rows:auto repeat(4,1fr);min-height:100%;height:auto}
 html{background:#fff}
 header{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 header h1{font-size:26px}header p{font-size:15px;font-weight:700}
@@ -38,7 +39,8 @@ header h1{font-size:26px}header p{font-size:15px;font-weight:700}
 #b .c svg:nth-child(2){width:min(31vw,185px)}
 #b>svg{position:absolute;inset:0;height:100%;z-index:-1}
 #c{background:#ff9fcb}#c h2{font:400 clamp(42px,12vw,68px)/1 "Titan One",sans-serif}#c .c svg.hat{width:min(37vw,220px);margin-inline:-2vw}
-@media(min-width:760px) and (min-height:480px){body{grid-template-rows:auto 1fr;grid-template-columns:repeat(3,1fr);height:100%}header{grid-column:1/-1}#b,#c{border-left:4px solid #141414}.jeu{padding-top:5vh}.c svg{width:min(9.5vw,24vh)}#a .c svg:nth-child(2),#b .c svg:nth-child(2){width:min(12vw,31vh)}#c .c svg.hat{width:min(15vw,34vh)}.jeu h2{font-size:clamp(26px,3vw,50px)}#b h2{font-size:clamp(42px,5vw,84px)}#c h2{font-size:clamp(34px,4vw,66px)}}
+#d{background:#86cdf5}#d h2{font:400 clamp(42px,12vw,66px)/1 "Abril Fatface",serif}#d .c svg.hat{width:min(39vw,230px);margin-inline:-1vw}
+@media(min-width:760px){body{grid-template-rows:auto 1fr 1fr;grid-template-columns:1fr 1fr;height:auto}header{grid-column:1/-1}#b,#d{border-left:4px solid #141414}.jeu{padding-top:20px;min-height:max(290px,calc(50vh - 34px))}.c{margin-top:8px}.c svg{width:min(11vw,17vh)}#a .c svg:nth-child(2),#b .c svg:nth-child(2){width:min(14vw,21vh)}#c .c svg.hat,#d .c svg.hat{width:min(18vw,27vh)}.jeu h2{font-size:clamp(30px,3.600vw,50px)}#b h2{font-size:clamp(48px,6vw,84px)}#c h2,#d h2{font-size:clamp(40px,5vw,70px)}}
 </style>
 </head>
 <body>
@@ -46,12 +48,14 @@ header h1{font-size:26px}header p{font-size:15px;font-weight:700}
 <a class="jeu" id="a" href="imposteur.html"><div><h2>Trouvez les imposteurs</h2><p>Un mot secret. 3 joueurs et plus.</p></div><div class="c" id="ca" aria-hidden="true"></div></a>
 <a class="jeu" id="b" href="loup-garou.html"><svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="400" cy="300" r="140" fill="#f1e8d0"/><g fill="#d9cda9"><circle cx="335" cy="240" r="18"/><circle cx="485" cy="280" r="22"/><circle cx="455" cy="205" r="11"/></g><path fill="#1c2940" d="M0 340Q120 270 260 330T560 310 800 340V420H0Z"/><path fill="#141a26" d="M170 420l20-80h-13l30-92 30 92h-13l20 80ZM556 420l20-80h-13l30-92 30 92h-13l20 80ZM60 420l22-90H68l34-104 34 104h-14l22 90ZM660 420l22-90h-14l34-104 34 104h-14l22 90Z"/></svg><div><h2>Le loup-garou</h2><p>Un maître du jeu et 5 joueurs et plus.</p></div><div class="c" id="cb" aria-hidden="true"></div></a>
 <a class="jeu" id="c" href="boulette.html"><div><h2>La boulette</h2><p>En équipes. 4 joueurs et plus.</p></div><div class="c" id="cc" aria-hidden="true"></div></a>
+<a class="jeu" id="d" href="dictionnaire.html"><div><h2>Le dictionnaire</h2><p>Bluff et mots rares. 3 joueurs et plus.</p></div><div class="c" id="cd" aria-hidden="true"></div></a>
 <script src="commun.js"></script>
 <script>
 {save();const A=S.table.map(id=>P(id).av),R=['sorciere','loup','villageois'];
 $('ca').innerHTML=A.slice(0,3).map((a,i)=>ava(a,i==1)).join('');
 $('cb').innerHTML=R.map((r,i)=>ava(A[(i+1)%A.length],0,r)).join('');
-$('cc').innerHTML=ava(A[0])+HATS+ava(A[A.length-1])}
+$('cc').innerHTML=ava(A[0])+HATS+ava(A[A.length-1]);
+$('cd').innerHTML=ava(A[1])+LIVRE+ava(A[2])}
 </script>
 </body>
 </html>

@@ -44,11 +44,6 @@
 #s-tour .big{font-family:Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em}
 #two{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}#two button{min-height:70px;font-size:20px}
 #card.on #pad{height:clamp(50px,11vh,110px)}
-#s-relais{max-width:none;background:var(--m,none) 0 0/var(--z,auto) var(--c,#1743c9);color:var(--f,#fff);text-align:center}#s-relais>*{width:100%;max-width:528px;margin-inline:auto}
-#s-relais button{color:#141414;border-color:#141414}#s-relais .go{background:#fff}
-#rp{font-weight:800;font-size:24px}#rnom{font-size:clamp(50px,17vw,92px);max-width:100%;overflow-wrap:anywhere}#rt{font-weight:800;font-size:19px}
-#rav{width:min(64vw,34vh,280px);aspect-ratio:1;border-radius:50%;background:#fff;border:5px solid #141414;overflow:hidden;display:grid;place-items:end center;animation:pop .35s ease-out}#rav svg{width:80%}
-@keyframes pop{from{transform:scale(.7) rotate(-6deg)}to{transform:none}}
 .wl{display:grid;gap:8px}.wl button{display:flex;justify-content:space-between;gap:12px;text-align:left;width:100%;align-items:center;overflow-wrap:anywhere}.wl small{font-size:15px;flex:none}
 #win{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#win svg{width:min(24vw,110px)}
 </style>
@@ -69,12 +64,6 @@
   <div id="how"><div><h2>Comment jouer</h2><ol><li>On remplit le chapeau de mots secrets.</li><li>À ton tour, garde le doigt sur la carte pour lire le mot, relâche, puis fais-le deviner à ton équipe. Touche « Trouvé » et passe au suivant.</li><li>Quand le chapeau est vide, la manche est finie. On remet tous les mêmes mots pour la manche suivante, avec une règle plus difficile.</li><li>L'équipe qui a le plus de points à la fin gagne.</li></ol></div>
   <div><h2>Les règles d'or</h2><ul><li>1 point par mot trouvé.</li><li>Ne dis jamais le mot, ni un mot de la même famille.</li><li>Tu peux passer : le mot retourne dans le chapeau.</li><li>Retiens bien les mots des autres, ils vont revenir !</li></ul></div></div>
   <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Remplir le chapeau</button></div></div>
-</main>
-
-<main id="s-relais" class="play" hidden>
-  <div class="head"><span id="ri"></span><button id="rq">Quitter</button></div>
-  <div class="scene"><p id="rp">Passe l'appareil à</p><div id="rav"></div><h1 id="rnom"></h1><p id="rt"></p></div>
-  <button class="go" id="rok"></button>
 </main>
 
 <main id="s-mots" class="play" hidden>

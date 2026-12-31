@@ -106,3 +106,9 @@ dialog p{margin:8px 0 16px}
 #dl:not([hidden]){margin-top:14px}#dl{display:grid;gap:8px;margin-bottom:10px;max-height:50vh;overflow:auto;padding:2px}
 #home{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:inherit;text-underline-offset:4px;position:absolute;left:16px;top:8px}
 #top{position:relative;padding-top:58px}
+/* écran de transition : passer l'appareil */
+#s-relais{max-width:none;background:var(--m,none) 0 0/var(--z,auto) var(--c,#1743c9);color:var(--f,#fff);text-align:center}#s-relais>*{width:100%;max-width:528px;margin-inline:auto}
+#s-relais button{color:#141414;border-color:#141414}#s-relais .go{background:#fff}
+#rp{font-weight:800;font-size:24px}#rnom{font-size:clamp(50px,17vw,92px);max-width:100%;overflow-wrap:anywhere}#rt{font-weight:800;font-size:19px}
+#rav{width:min(64vw,34vh,280px);aspect-ratio:1;border-radius:50%;background:#fff;border:5px solid #141414;overflow:hidden;display:grid;place-items:end center;animation:pop .35s ease-out}#rav svg{width:80%}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg)}to{transform:none}}

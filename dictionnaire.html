@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le dictionnaire</title>
+<meta name="description" content="Le jeu du dictionnaire en français : inventez de fausses définitions et trouvez la vraie, sur un seul appareil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Le dictionnaire">
+<meta property="og:description" content="Un mot rare, une vraie définition et beaucoup de fausses. Qui va te croire ?">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-dictionnaire.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un dictionnaire ouvert entre des personnages dessinés">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#86cdf5">
+<link rel="stylesheet" href="commun.css">
+<style>
+@font-face{font-family:"Abril Fatface";src:url(abril.woff2) format("woff2");font-display:swap}
+:root{--y:#86cdf5;--b:#8c2332;--tile:#d8effc;--nx:#c3e6fa;--dis:#b5def6;--dist:#23465a;--pill:#8c2332;--pillt:#fff;--sel:#86cdf5;--tf:"Abril Fatface",Georgia,serif}
+h2{font-size:27px}
+#top h1{font-size:clamp(36px,12vw,80px)}
+#crowd{align-items:end}#crowd svg:nth-child(odd){margin-top:0}#crowd svg.hat{width:min(42vw,300px);margin-inline:-1vw}
+.count{display:flex;align-items:center;justify-content:space-between;gap:12px}.count .row{gap:12px;flex:none}.count .big{font-size:30px;min-width:1.5em;text-align:center}
+textarea{min-height:120px;line-height:1.4}
+.mot{background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:16px;text-align:center}.mot .big{font-size:clamp(30px,10vw,52px);overflow-wrap:anywhere;margin-bottom:4px}
+.lst{display:grid;gap:10px}
+.lst>button,.lst>div{width:100%;text-align:left;background:var(--w);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start;overflow-wrap:anywhere;font-weight:700}
+.lst .l{font:400 27px/1.05 var(--tf)}
+.lst>button[aria-pressed=true]{background:var(--ink)}
+.lst small{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.lst .vrai{border-width:6px;border-color:var(--b)}
+.lst .x{grid-column:1/-1}.lst .x button{min-height:44px;font-size:15px;padding:4px 14px;margin-top:4px}
+.vv{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:15px}.vv span{display:inline-flex;align-items:center;gap:4px}.vv svg{width:30px}
+#sug button{min-height:64px;font:400 27px/1.1 var(--tf);display:block;text-align:center}
+#s-vraie #card{min-height:300px;flex:none;height:min(48vh,400px)}#s-vraie #card *{letter-spacing:0}
+#s-vraie .big{letter-spacing:-.01em}
+#desc{font-weight:700;font-size:20px;line-height:1.35;max-width:32ch;text-wrap:balance}
+#card.on #pad{height:clamp(46px,8vh,90px)}
+#win{display:flex;justify-content:center;gap:4px}#win svg{width:min(34vw,150px)}
+</style>
+</head>
+<body>
+<main id="s-set">
+  <header id="top"><a id="home" href="./">Tous les jeux</a><h1>Le dictionnaire</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div class="cols">
+    <section id="tablebox"></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>La partie</h2><div class="count"><b>Chacun est meneur</b><div class="row"><button class="sq" id="less" aria-label="Une fois de moins">−</button><span class="big" id="q"></span><button class="sq" id="more" aria-label="Une fois de plus">+</button></div></div><p id="tot" style="font-weight:800"></p></section>
+      <section><h2>Les points</h2><ul style="margin:0;padding-left:1.3em;display:grid;gap:8px"><li>Trouver la vraie définition : 2 points.</li><li>Chaque vote pour ta fausse définition : 1 point.</li><li>Inventer sans le savoir la bonne définition : 2 points.</li><li>Meneur, si personne ne trouve : 3 points.</li></ul></section>
+    </div>
+  </div></div>
+  <div id="how"><div><h2>Comment jouer</h2><ol><li>Le meneur choisit un mot rare parmi ceux du jeu, ou en apporte un d'un vrai dictionnaire.</li><li>Il lit la vraie définition en secret, puis l'écrit dans ses mots pour ne pas se faire démasquer.</li><li>Les autres inventent chacun une fausse définition, la plus crédible possible.</li><li>Le meneur lit toutes les définitions à voix haute, sans se trahir.</li><li>Chacun vote en secret pour celle qu'il croit vraie. On ne peut pas voter pour la sienne.</li></ol></div>
+  <div><h2>Pour bien bluffer</h2><ul><li>Écris comme un dictionnaire : court et sérieux.</li><li>Sers-toi de la nature du mot : nom, verbe ou adjectif.</li><li>La majuscule et le point final sont ajoutés pour tout le monde.</li></ul></div></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Commencer la partie</button></div></div>
+</main>
+
+<main id="s-choix" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <div class="who"><div id="cav"></div><div><p>Tu mènes ce tour</p><h1 id="cn"></h1></div></div>
+  <h2>Choisis un mot</h2><div id="sug" class="lst"></div><button id="autre">Voir d'autres mots</button>
+  <details id="perso" class="box"><summary>Choisir mon propre mot</summary><p class="note" style="margin-bottom:8px">Trouve un mot rare dans un dictionnaire et écris sa définition dans tes mots.</p><div style="display:grid;gap:10px"><input id="pm" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Le mot" aria-label="Le mot"><textarea id="pd" maxlength="180" placeholder="Sa vraie définition, dans tes mots" aria-label="Sa vraie définition"></textarea><button class="go" id="pok" disabled>Prendre ce mot</button></div></details>
+</main>
+
+<main id="s-vraie" class="play" hidden>
+  <div class="head"><span class="hd"></span><button id="chg">Changer de mot</button></div>
+  <div id="slot" style="display:contents"></div>
+  <label for="vt" style="font-weight:800">Écris cette définition dans tes mots</label><div id="vbox"></div><button id="vsame">Garder la définition du jeu</button>
+  <button class="go" id="vok" disabled>C'est écrit</button>
+</main>
+
+<main id="s-faux" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <div class="who"><div id="fav"></div><div><p>À toi de bluffer</p><h1 id="fn"></h1></div></div>
+  <div class="mot"><p class="big" id="fm"></p><p id="fc"></p></div>
+  <label for="ft" style="font-weight:800">Invente sa définition</label><div id="fbox"></div><div style="flex:1"></div>
+  <button class="go" id="fok" disabled>Glisser dans le dictionnaire</button>
+</main>
+
+<main id="s-lire" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <div class="mot"><p class="big" id="lm"></p><p id="lc"></p></div>
+  <p style="font-weight:800">Lis toutes les définitions à voix haute, sur le même ton. Garde l'écran pour toi.</p>
+  <div class="lst" id="ll"></div><p class="note" style="color:inherit">Si quelqu'un a écrit la bonne définition sans le savoir, touche « C'est aussi la bonne ». Il gagne ses points et ne vote pas.</p>
+  <button class="go" id="lok">Passer au vote</button>
+</main>
+
+<main id="s-vote" class="play" hidden>
+  <div class="head"><span class="hd"></span><button class="qt">Quitter</button></div>
+  <div class="who"><div id="oav"></div><div><p>Vote secret de</p><h1 id="on"></h1></div></div>
+  <div class="mot"><p class="big" id="om"></p><p id="oc"></p></div>
+  <p style="font-weight:800">Quelle est la vraie définition ?</p><div class="lst" id="ol2"></div><div style="flex:1"></div>
+  <div class="s2"><button class="go" id="ook" disabled></button></div>
+</main>
+
+<main id="s-res" class="play" hidden>
+  <div class="head"><span class="hd"></span></div>
+  <div class="mot"><p class="big" id="rm"></p><p id="rc"></p></div>
+  <p id="rs" style="font-weight:800;text-align:center"></p><div class="lst" id="rl"></div>
+  <div class="box" id="rbox"><h2 style="margin-bottom:6px">Pointage</h2><ol class="rk" id="rrk"></ol></div>
+  <div class="btns"><button class="go" id="nxt"></button><button id="stop">Terminer la partie ici</button></div>
+</main>
+
+<main id="s-end" class="play" hidden>
+  <h1 id="et" style="text-align:center;font-size:clamp(38px,11vw,56px)"></h1><div id="win"></div>
+  <div class="box"><ol class="rk" id="erk"></ol></div>
+  <details class="box"><summary>Les mots de la partie</summary><div id="ew" style="display:grid;gap:10px"></div></details>
+  <div class="btns"><button class="go" id="again">Nouvelle partie</button><button id="edit">Modifier la partie</button></div>
+</main>
+
+<main id="s-stat" class="play" hidden>
+  <div class="head"><h1 style="font-size:32px">Classement</h1><button id="sback">Retour</button></div>
+  <div class="box"><p id="nostat">Aucun point pour l'instant. Termine une partie pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
+  <button id="zero">Effacer les statistiques du dictionnaire</button><div id="backup"></div>
+</main>
+
+<script src="commun.js"></script>
+<script src="dico.js"></script>
+<script>
+monte();
+{
+const DK2='dictionnaire-v1',LT='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+let D={tours:1,used:[],scr:'set',g:null};
+try{const s=JSON.parse(localStorage.getItem(DK2));if(s&&typeof s=='object')D={...D,...s}}catch{}
+$('slot').append($('card'));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// Même présentation pour tous : majuscule au début, point à la fin. Rien ne trahit l'auteur.
+const norm=t=>{t=t.replace(/\s+/g,' ').trim();t=t.charAt(0).toUpperCase()+t.slice(1);return /[.!?…]$/.test(t)?t:t+'.'};
+
+function opts(){const n=S.table.length;D.tours=Math.min(5,Math.max(1,D.tours));$('q').textContent=D.tours+' fois';$('less').disabled=D.tours<2;$('more').disabled=D.tours>4;
+ const bad=n<3?'Il faut au moins 3 joueurs.':n>20?'Le maximum est de 20 joueurs pour ce jeu.':'';$('tot').textContent=`${pl(n*D.tours,'mot')} à deviner, avec ${n} joueurs.`;$('msg').hidden=!bad;$('msg').textContent=bad;$('start').disabled=!!bad}
+$('less').onclick=()=>{D.tours--;opts();save()};$('more').onclick=()=>{D.tours++;opts();save()};
+
+/* ---------- déroulement ---------- */
+function pige(k=3){let L=DICO.filter(x=>!D.used.includes(x[0]));if(L.length<k){D.used=[];L=[...DICO]}const o=shuffle([...L]).slice(0,k).map(x=>x[0]);D.used.push(...o);return o}
+function deal(){
+ const ids=[...S.table],seen={},N=ids.map((id,i)=>{const t=label(P(id),i),k=t.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${t} (${seen[k]})`:t}),z=()=>ids.map(()=>0);
+ D.g={ids,N,A:ids.map(id=>({...P(id).av})),tot:ids.length*D.tours,n:0,m:rnd(ids.length),score:z(),found:z(),fooled:z(),votes:z(),hist:[],done:false};manche(D.g)}
+function manche(g){Object.assign(g,{w:null,sug:pige(),txt:g.N.map(()=>''),just:[],defs:[],V:g.N.map(()=>null),q:[],k:0,sel:null,rev:false,gain:null});relais('choix',`Tu mènes le mot ${g.n+1} sur ${g.tot}`,g.m)}
+function relais(vers,info,i){Object.assign(D.g,{vers,info,qui:i});show('relais')}
+const autres=g=>g.N.map((_,i)=>(g.m+1+i)%g.N.length).filter(i=>i!=g.m);
+function ecrire(g){g.q=autres(g);g.k=0;relais('faux','Le mot est choisi. Invente une définition',g.q[0])}
+function passe(){const g=D.g,i=g.qui;for(const x of['vbox','fbox'])$(x).replaceChildren();$('pm').value=$('pd').value='';paint(i);$('ri').textContent=`Mot ${g.n+1} sur ${g.tot}`;$('rav').innerHTML=ava(g.A[i]);$('rnom').textContent=g.N[i];$('rt').textContent=g.info;$('rok').textContent=`Je suis ${g.N[i]}`}
+$('rok').onclick=()=>show(D.g.vers);
+
+/* ---------- le meneur ---------- */
+function choix(){const g=D.g;$('cav').innerHTML=ava(g.A[g.m]);$('cn').textContent=g.N[g.m];$('perso').open=false;$('pm').value=$('pd').value='';$('pok').disabled=true;$('sug').innerHTML=g.sug.map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}
+$('sug').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const x=DICO.find(x=>x[0]==b.dataset.w),g=D.g;g.w={w:x[0],c:x[1],d:x[2]};g.txt[g.m]='';g.seen=false;show('vraie')};
+$('autre').onclick=()=>{D.g.sug=pige();choix();save()};
+$('pm').oninput=$('pd').oninput=()=>{$('pok').disabled=!$('pm').value.trim()||$('pd').value.trim().length<3};
+$('pok').onclick=()=>{const g=D.g,w=$('pm').value.trim(),d=norm($('pd').value);g.w={w:w.charAt(0).toUpperCase()+w.slice(1),c:'',d};g.txt[g.m]=d;document.activeElement?.blur();ecrire(g)};
+// Champ neuf à chaque joueur, et contenu réimposé : Safari iOS peut réafficher l'ancien texte.
+function champ(box,id,i,btn,ph){const g=D.g;$(box).innerHTML=`<textarea id="${id}" name="d${uid()}" maxlength="180" autocomplete="off" placeholder="${ph}"></textarea>`;const f=$(id),chk=()=>{$(btn).disabled=g.txt[i].trim().length<3};f.value=g.txt[i];f.oninput=()=>{g.txt[i]=f.value;chk();save()};chk();
+ for(const t of[0,60,250,700])setTimeout(()=>{if(f.isConnected&&f.value!==g.txt[i])f.value=g.txt[i]},t)}
+function vraie(){const g=D.g;paint(g.m);champ('vbox','vt',g.m,'vok','La vraie définition, à ta façon')}
+$('vsame').onclick=()=>{const g=D.g;g.txt[g.m]=g.w.d;$('vt').value=g.w.d;$('vok').disabled=false;save()};
+$('chg').onclick=()=>show('choix');
+$('vok').onclick=()=>{const g=D.g;document.activeElement?.blur();g.txt[g.m]=norm(g.txt[g.m]);ecrire(g)};
+
+/* ---------- les fausses définitions ---------- */
+function faux(){const g=D.g,i=g.q[g.k];$('fav').innerHTML=ava(g.A[i]);$('fn').textContent=g.N[i];$('fm').textContent=g.w.w;$('fc').textContent=g.w.c;champ('fbox','ft',i,'fok','Ta fausse définition')}
+$('fok').onclick=()=>{const g=D.g,i=g.q[g.k];document.activeElement?.blur();g.txt[i]=norm(g.txt[i]);if(++g.k<g.q.length)return relais('faux',`${g.N[i]} a caché sa définition. À toi d'inventer`,g.q[g.k]);
+ g.defs=shuffle(g.N.map((_,i)=>i));relais('lire','Meneur, c\'est à toi de lire les définitions',g.m)};
+const lettre=(g,i)=>LT[g.defs.filter(x=>!g.just.includes(x)).indexOf(i)]||'';
+function lire(){const g=D.g;$('lm').textContent=g.w.w;$('lc').textContent=g.w.c;
+ $('ll').innerHTML=g.defs.map(i=>{const j=g.just.includes(i);return`<div><span class="l">${j?'✓':lettre(g,i)}</span><span>${esc(g.txt[i])}${i==g.m?'<small>La vraie, écrite par toi</small>':''}</span>${i==g.m?'':`<span class="x"><button data-j="${i}" aria-pressed="${j}">${j?'✓ ':''}C'est aussi la bonne</button></span>`}</div>`}).join('')}
+$('ll').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const g=D.g,i=+b.dataset.j;g.just=g.just.includes(i)?g.just.filter(x=>x!=i):[...g.just,i];lire();save()};
+$('lok').onclick=()=>{const g=D.g;g.q=autres(g).filter(i=>!g.just.includes(i));g.k=0;g.sel=null;if(!g.q.length)return show('res');relais('vote','Trouve la vraie définition',g.q[0])};
+
+/* ---------- vote ---------- */
+const visibles=g=>g.defs.filter(i=>!g.just.includes(i));
+function vote(){const g=D.g,v=g.q[g.k];$('oav').innerHTML=ava(g.A[v]);$('on').textContent=g.N[v];$('om').textContent=g.w.w;$('oc').textContent=g.w.c;
+ $('ol2').innerHTML=visibles(g).map(i=>`<button data-v="${i}" aria-pressed="${g.sel===i}" ${i==v?'disabled':''}><span class="l">${lettre(g,i)}</span><span>${esc(g.txt[i])}${i==v?'<small>La tienne</small>':''}</span></button>`).join('');
+ $('ook').disabled=g.sel==null;$('ook').textContent=g.sel==null?'Choisis une définition':`Voter pour ${lettre(g,g.sel)}`}
+$('ol2').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled){D.g.sel=+b.dataset.v;vote();$('ol2').querySelector(`[data-v="${D.g.sel}"]`).focus({preventScroll:true});save()}};
+$('ook').onclick=()=>{const g=D.g;if(g.sel==null)return;const v=g.q[g.k];g.V[v]=g.sel;g.sel=null;if(++g.k<g.q.length)return relais('vote',`${g.N[v]} a voté. À ton tour`,g.q[g.k]);show('res')};
+
+/* ---------- résultat ---------- */
+function compter(g){if(g.gain)return;const V=g.V,ok=V.filter(x=>x===g.m).length;g.gain=g.N.map((_,i)=>{if(i==g.m)return g.q.length&&!ok&&!g.just.length?3:0;const f=V.filter(x=>x===i).length;if(g.just.includes(i)){g.found[i]++;return 2}g.votes[i]++;g.fooled[i]+=f;if(V[i]===g.m)g.found[i]++;return(V[i]===g.m?2:0)+f});
+ g.gain.forEach((p,i)=>g.score[i]+=p);g.hist.push([g.w.w,g.w.d])}
+const rk=(g,small)=>g.N.map((_,i)=>i).sort((a,b)=>g.score[b]-g.score[a]).map(i=>`<li><b>${1+g.score.filter(x=>x>g.score[i]).length}</b>${ava(g.A[i])}<div><b>${esc(g.N[i])}</b><small>${small(i)}</small></div><span class="big">${g.score[i]}</span></li>`).join('');
+function res(){const g=D.g,r=g.rev;$('rm').textContent=g.w.w;$('rc').textContent=r&&g.txt[g.m]!=g.w.d?g.w.d:g.w.c;
+ const F=g.V.map((x,i)=>x===g.m||g.just.includes(i)?i:-1).filter(i=>i>=0);
+ $('rs').textContent=!r?'Les votes sont faits. Qui a trouvé la vraie ?':F.length?`${and(F.map(i=>g.N[i]))} ${F.length>1?'ont':'a'} trouvé !`:`Personne n'a trouvé ! ${g.N[g.m]} gagne 3 points.`;
+ const L=[...g.defs].filter(i=>r||!g.just.includes(i));if(r)L.sort((a,b)=>(b==g.m)-(a==g.m));
+ $('rl').innerHTML=L.map(i=>{const v=g.V.map((x,k)=>x===i?k:-1).filter(k=>k>=0),t=i==g.m,j=g.just.includes(i);return`<div class="${r&&t?'vrai':''}"><span class="l">${r&&(t||j)?'✓':lettre(g,i)}</span><span>${esc(g.txt[i])}${r?`<small>${t?`La vraie définition, écrite par ${esc(g.N[i])}`:j?`${esc(g.N[i])} avait la bonne réponse`:`Inventée par ${esc(g.N[i])}`}</small>`:''}<span class="vv">${v.map(k=>`<span>${ava(g.A[k])}${esc(g.N[k])}</span>`).join('')||(j?'':'Aucun vote')}</span></span></div>`}).join('');
+ $('rbox').hidden=!r;const fin=g.n+1>=g.tot;$('stop').hidden=!r||fin;$('nxt').textContent=!r?'Révéler la vraie définition':fin?'Voir le classement final':'Mot suivant';
+ if(r)$('rrk').innerHTML=rk(g,i=>`+${g.gain[i]} ce tour${i==g.m?', meneur':''}`)}
+$('nxt').onclick=()=>{const g=D.g;if(!g.rev){compter(g);g.rev=true;return show('res')}if(++g.n>=g.tot)return finir(g);g.m=(g.m+1)%g.N.length;manche(g)};
+$('stop').onclick=()=>ask('Terminer la partie ?','Le pointage actuel devient le résultat final.','Terminer',()=>{D.g.n++;finir(D.g)});
+const gagne=g=>{const m=Math.max(...g.score);return g.N.map((_,i)=>i).filter(i=>g.score[i]==m)};
+function finir(g){if(!g.done){g.done=true;const W=gagne(g);g.ids.forEach((id,i)=>{const s=P(id)?.dc;if(!s)return;s.games++;if(W.length<g.N.length&&W.includes(i))s.wins++;s.pts+=g.score[i];s.found+=g.found[i];s.fooled+=g.fooled[i];s.votes+=g.votes[i]})}show('end')}
+function fin(){const g=D.g,W=gagne(g);$('et').textContent=W.length>1?`Égalité entre ${and(W.map(i=>g.N[i]))} !`:`${g.N[W[0]]} gagne !`;$('win').innerHTML=W.slice(0,3).map(i=>ava(g.A[i])).join('');
+ $('erk').innerHTML=rk(g,i=>`${pl(g.found[i],'mot')} trouvé${g.found[i]>1?'s':''}, ${pl(g.fooled[i],'vote')} piégé${g.fooled[i]>1?'s':''}`);$('ew').innerHTML=g.hist.map(([w,d])=>`<p><b>${esc(w)}</b> : ${esc(d)}</p>`).join('')}
+
+/* ---------- classement ---------- */
+function stats(){const A=S.roster.filter(p=>p.dc.games).sort((a,b)=>b.dc.pts-a.dc.pts);$('nostat').hidden=!!A.length;$('zero').hidden=!A.length;
+ $('rank').innerHTML=A.map(p=>{const s=p.dc;return`<li><b>${1+A.filter(x=>x.dc.pts>s.pts).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${pl(s.games,'partie')}, ${pl(s.wins,'victoire')}</small></div><span class="big">${s.pts}</span><details><summary>Statistiques</summary><dl><dt>Vraies définitions trouvées</dt><dd>${s.found}</dd><dt>Votes piégés par ses fausses</dt><dd>${s.fooled}</dd><dt>Votes faits</dt><dd>${s.votes}</dd></dl></details></li>`}).join('')}
+$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');
+$('zero').onclick=()=>ask('Effacer les statistiques ?','Les statistiques du dictionnaire de tous les joueurs seront effacées. Celles des autres jeux restent.','Effacer',()=>{for(const p of S.roster)for(const k of DC)p.dc[k]=0;show('stat')});
+const quit=()=>ask('Quitter la partie ?','La partie en cours sera perdue. Les joueurs et leurs statistiques restent.','Quitter',()=>{D.g=null;show('set')});
+for(const b of document.querySelectorAll('.qt'))b.onclick=quit;$('rq').onclick=quit;
+$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
+
+/* ---------- branchement ---------- */
+Object.assign(Jeu,{st:D,opts,quit,ecran:'vraie',maxi:72,marge:18,pick(){},after(){},last:'',save(){localStorage.setItem(DK2,JSON.stringify(D))},
+ crowd(){const a=S.table.map(id=>ava(P(id).av));return a.slice(0,2).join('')+LIVRE+a.slice(2,4).join('')},
+ cover:`<svg id="hidemask" viewBox="0 0 100 120" style="width:min(36%,120px)"><path d="M12 14Q12 6 20 6H88V98H22Q12 98 12 106Z" fill="#8c2332" ${K}/><path d="M12 106Q12 98 22 98H88V114H22Q12 114 12 106Z" fill="#fffaf0" ${K}/><path d="M24 6V98" stroke="#141414" stroke-width="3"/><text x="57" y="66" text-anchor="middle" font-family="Abril Fatface,Georgia,serif" font-size="46" fill="#ffd02e">Z</text></svg>`,
+ card:g=>`<span id="lab">La vraie définition</span>${word(g.w.w)}<span id="desc">${g.w.c?`<i>${esc(g.w.c)}</i>. `:''}${esc(g.w.d)}</span>`,
+ render(scr){document.body.style.background='';const g=D.g;if(g)for(const h of document.querySelectorAll('.hd'))h.textContent=`Mot ${Math.min(g.n+1,g.tot)} sur ${g.tot}`;
+  if(scr=='relais'){passe();document.body.style.background='var(--c)'}({choix,vraie,faux,lire,vote,res,end:fin,stat:stats})[scr]?.()}});
+show(D.scr=='stat'?'stat':D.g&&!['set','av'].includes(D.scr)?D.scr:'set');
+}
+</script>
+</body>
+</html>
