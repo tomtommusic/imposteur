@@ -3,444 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trouvez les imposteurs</title>
-<meta name="description" content="Jeu de l'imposteur en français, gratuit, à jouer en groupe sur un seul appareil.">
+<title>Soirée jeux</title>
+<meta name="description" content="Des jeux de groupe en français, à jouer sur un seul appareil : Trouvez les imposteurs et Le loup-garou.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CA">
-<meta property="og:title" content="Trouvez les imposteurs">
-<meta property="og:description" content="Un mot secret, des imposteurs, un seul appareil. Qui bluffe ?">
-<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu.png">
+<meta property="og:title" content="Soirée jeux">
+<meta property="og:description" content="L'imposteur et le loup-garou, en groupe, sur un seul appareil.">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-menu.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cinq personnages dessinés, dont un porte un masque">
+<meta property="og:image:alt" content="Un imposteur masqué et un loup-garou">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Imposteurs">
-<meta name="theme-color" content="#ffd02e">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="commun.css">
 <style>
-@font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Figtree;font-weight:300 900;src:url(figtree.woff2) format("woff2");font-display:swap}
-:root{--y:#ffd02e;--ink:#141414;--w:#fff;--b:#1743c9;--p:#ffa3c4}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--y);color:var(--ink);color-scheme:light;font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:break-word}
-h2{font-size:24px}p{margin:0}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--w);font-weight:800;padding:8px 18px;touch-action:manipulation}
-button.go{background:var(--b);color:#fff;font-size:20px;min-height:62px;width:100%}
-button:disabled{background:#e9dca6;color:#5d5228;border-color:#5d5228;cursor:default}
-:focus-visible{outline:4px solid var(--b);outline-offset:3px}
-.play{min-height:100%;max-width:560px;margin:auto;padding:16px 16px 22px;display:flex;flex-direction:column;gap:16px}
-svg{display:block;width:100%;height:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@font-face{font-family:"Grenze Gotisch";font-weight:100 900;src:url(grenze.woff2) format("woff2");font-display:swap}
+body{background:#fff;display:grid;grid-template-rows:auto 1fr 1fr;min-height:100%;height:auto}
+html{background:#fff}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:26px}header p{font-size:15px;font-weight:700}
+.jeu{position:relative;isolation:isolate;overflow:hidden;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:inherit;text-decoration:none;border-top:4px solid #141414;padding:22px 16px 0}
+.jeu h2{font-size:clamp(33px,9.4vw,52px)}
+.jeu p{font-weight:700;margin-top:6px}
+.jeu:focus-visible{outline-offset:-8px}
+.c{display:flex;justify-content:center;align-items:end;margin-top:14px}.c svg{width:min(23vw,140px);margin-inline:-1vw}
+#a{background:#ffd02e}#a .c svg:nth-child(2){width:min(29vw,175px)}
+#b{background:#263650;color:#f1e8d0}#b h2{font:800 clamp(52px,15vw,84px)/.95 "Grenze Gotisch",serif;text-shadow:0 3px 0 #141a26}#b p{text-shadow:0 1px 4px #141a26}
+#b .c svg:nth-child(2){width:min(31vw,185px)}
+#b>svg{position:absolute;inset:0;height:100%;z-index:-1}
+@media(min-width:760px) and (min-height:480px){body{grid-template-rows:auto 1fr;grid-template-columns:1fr 1fr;height:100%}header{grid-column:1/-1}#b{border-left:4px solid #141414}.jeu{padding-top:5vh}.c svg{width:min(13vw,24vh)}#a .c svg:nth-child(2),#b .c svg:nth-child(2){width:min(17vw,31vh)}.jeu h2{font-size:clamp(34px,4.400vw,60px)}#b h2{font-size:clamp(56px,7vw,100px)}}
 </style>
 </head>
 <body>
-<style>
-svg svg{width:100px;height:88px}
-#top{max-width:1080px;margin:auto;padding:24px 16px 0;text-align:center}
-#top h1{font-size:clamp(34px,9vw,52px)}
-#top button{margin-top:12px}
-#crowd{display:flex;justify-content:center;margin-top:12px}
-#crowd svg{width:min(23vw,170px);margin-inline:-1.2vw}
-#crowd svg:nth-child(odd){margin-top:14px}
-#set{background:var(--w);border-top:4px solid var(--ink)}
-.cols{max-width:1080px;margin:auto;padding:28px 16px 34px;display:grid;gap:34px 48px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:680px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cols section{display:grid;gap:12px;align-content:start}
-.row{display:flex;gap:8px;align-items:center}
-.face{width:58px;height:58px;padding:3px 3px 0;flex:none;overflow:hidden;background:#fff3c2}
-input,textarea{width:100%;font-size:17px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:9px 12px;min-height:48px}
-::placeholder{color:#5c5c5c;opacity:1}
-.sq{width:48px;padding:0;flex:none;font-size:22px;line-height:1}
-#step{display:flex;align-items:center;gap:18px}#step .big{font-size:44px;min-width:1.4em;text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{padding:6px 14px;border-radius:24px}
-button[aria-pressed=true]{background:var(--ink);color:#fff}
-.chips button[aria-pressed=true]::before{content:"✓ "}
-#saved button{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 8px}#saved svg{width:34px;flex:none}
-.note{font-size:15px;color:#3d3d3d}
-summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-#bar{position:sticky;bottom:0;background:var(--y);border-top:4px solid var(--ink);padding:12px 16px;z-index:2}
-#bar div{max-width:560px;margin:auto}
-#msg{font-weight:800;text-align:center;margin-bottom:8px}
-#how{max-width:1080px;margin:auto;padding:28px 16px 34px;display:grid;gap:26px 48px}
-@media(min-width:680px){#how{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#how ol,#how ul{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
-</style>
-<main id="s-set">
-  <header id="top"><h1>Trouvez les imposteurs</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
-  <div id="set"><div class="cols">
-    <section><h2>Les groupes</h2><p class="note" id="gnote"></p><div id="groups" class="chips"></div><button id="gsave">Enregistrer les changements</button><button id="gnew">Sauvegarder ce groupe</button><div id="gact" class="row"><button id="gren" style="flex:1">Renommer</button><button id="gdel" style="flex:1">Supprimer</button></div>
-      <h2 style="margin-top:18px">Autour de la table</h2><p class="note">Dans l'ordre où l'appareil va circuler. Touche un personnage pour le modifier.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Nouveau joueur</button>
-      <div id="savedbox"><p style="font-weight:800;margin:8px 0">Joueurs sauvegardés</p><div id="saved" class="chips"></div></div></section>
-    <div style="display:grid;gap:34px;align-content:start">
-      <section><h2>Combien d'imposteurs ?</h2><div id="step"><button class="sq" id="less" aria-label="Un imposteur de moins">−</button><span class="big" id="nimp" aria-live="polite">1</span><button class="sq" id="more" aria-label="Un imposteur de plus">+</button></div><p class="note" id="maxi"></p></section>
-      <section><h2>Les catégories</h2><p class="note" id="nw"></p><div id="cats" class="chips"></div><button id="all">Tout sélectionner</button>
-        <details><summary>Ajouter mes propres mots</summary><p class="note" style="margin-bottom:8px">Un mot par ligne, suivi de son indice. Exemple : violon : épaule</p><textarea id="own" rows="5" aria-label="Mes mots et leurs indices" placeholder="mot : indice"></textarea></details></section>
-    </div>
-  </div></div>
-  <div id="how"><div><h2>Comment jouer</h2><ol><li>Chacun regarde sa carte en secret. Les joueurs voient le mot, les imposteurs voient un indice.</li><li>À tour de rôle, chacun dit un seul mot en lien avec le mot secret, sans être trop évident.</li><li>Après un ou deux tours, on discute, puis chacun vote en secret sur l'appareil.</li><li>Un imposteur est démasqué si plus de la moitié des autres ont voté pour lui. Il a alors une dernière chance : deviner le mot.</li></ol></div>
-  <div><h2>Les points</h2><ul><li>Joueur : 1 point par imposteur trouvé avec son vote.</li><li>Joueur : 1 point de plus si tous les imposteurs sont démasqués.</li><li>Imposteur : 3 points s'il n'est pas démasqué.</li><li>Imposteur démasqué : 2 points s'il devine le mot.</li></ul></div></div>
-  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Distribuer les rôles</button></div></div>
-</main>
-
-<style>
-#s-av{max-width:none;padding:0;gap:0}
-#prev{position:sticky;top:0;z-index:2;background:var(--y);border-bottom:4px solid var(--ink);padding:12px 16px 0}
-#prev>div{max-width:620px;margin:auto;display:flex;gap:16px;align-items:end}
-#pic{width:min(36vw,170px);flex:none}
-#prev .side{flex:1;display:grid;gap:8px;padding-bottom:12px}
-#opts{background:var(--w);flex:1}#opts>div{max-width:620px;margin:auto;padding:18px 16px 30px;display:grid;gap:20px}
-#opts p{font-weight:800;margin-bottom:8px}
-.o{display:flex;flex-wrap:wrap;gap:8px}
-.o button{width:62px;height:66px;padding:3px 3px 0;overflow:hidden;background:#fff3c2;position:relative}
-.o button.c{height:52px;width:52px;border-radius:50%}
-.o button[aria-pressed=true]{outline:5px solid var(--b);outline-offset:2px}
-</style>
-<main id="s-av" class="play" hidden>
-  <div id="prev"><div><div id="pic"></div><div class="side"><input id="avn" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Nom du joueur" placeholder="Nom du joueur"><button id="avr">Au hasard</button><button id="avok" class="go" style="min-height:50px;font-size:17px">Terminé</button></div></div></div>
-  <div id="opts"><div><div id="ol" style="display:grid;gap:20px"></div><button id="avdel">Supprimer ce joueur</button></div></div>
-</main>
-
-<style>
-.head{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:12px}
-.who{display:flex;align-items:center;gap:14px}.who>div:first-child{width:96px;flex:none}.who h1{font-size:clamp(28px,8vw,40px)}
-#card{flex:1;min-height:320px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--m,none) 0 0/var(--z,auto) var(--c,#1743c9);color:var(--f,#fff);position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
-#card *{pointer-events:none}
-#sec{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px 14px;text-align:center;width:100%}
-#sec{min-height:0;gap:clamp(8px,2.2vh,20px)}
-#s-pass .big,#s-pass h1{font-family:Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em}
-#s-pass h1{font-size:clamp(32px,10vw,46px)}
-#role{font-size:clamp(27px,8.6vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
-#lab{background:var(--y);border-radius:18px;padding:5px 30px;font-size:clamp(21px,6.8vw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.3}
-#word{line-height:1;overflow-wrap:normal;width:100%}
-#sec #swoosh{height:20px;flex:none;margin-top:-2px;overflow:visible}
-#card.on #pad{visibility:hidden;height:clamp(64px,15vh,130px);padding:0}
-#next:disabled{background:#ffe9ab;color:var(--ink);border-color:var(--ink)}
-#card.on{background:var(--w);color:var(--ink)}
-#pad{padding:0 0 24px;display:grid;justify-items:center;gap:8px;width:100%}
-#pad svg{width:92px}
-#sec #hidemask{width:min(62%,230px)}
-</style>
-<main id="s-pass" class="play" hidden>
-  <div class="head"><span id="cnt"></span><button id="quit">Quitter</button></div>
-  <div class="who"><div id="pav"></div><div><p>Passe l'appareil à</p><h1 id="pname"></h1></div></div>
-  <button id="card" aria-label="Maintenir pour voir ma carte secrète"><span id="sec"></span>
-    <span id="pad"><svg viewBox="0 0 60 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 14a26 26 0 0 1 36 0M7 30a23 23 0 0 1 46 0v8M13 50c2-6 2-12 2-20a15 15 0 0 1 30 0c0 9 0 15-2 22M22 57c2-8 2-16 2-27a6 6 0 0 1 12 0c0 11 0 20-3 30"/></svg><span id="ptxt">Maintiens ton doigt ici</span></span></button>
-  <button class="go" id="next" disabled>Joueur suivant</button>
-</main>
-
-<style>
-.mid{text-align:center;justify-content:space-between}
-.scene{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
-#gav{width:min(56vw,240px)}
-#s-go h1{font-size:clamp(34px,10vw,52px)}
-.btns{display:grid;gap:10px}
-.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;align-content:start;flex:1}
-.vg button{padding:10px 8px;display:grid;justify-items:center;gap:6px;border-width:4px;border-radius:20px;overflow-wrap:anywhere;align-content:end}
-.vg svg{width:84px}
-.vg button[aria-pressed=true] svg{background:var(--y);border-radius:12px}
-.vg button span::before{content:"";display:block}
-.vg button[aria-pressed=true] span::before{content:"✓ Suspect"}
-.s2{position:sticky;bottom:0;background:var(--y);padding:10px 0 14px;margin-bottom:-22px}
-</style>
-<main id="s-go" class="play mid" hidden>
-  <div class="scene"><div id="gav"></div><p>Le hasard a choisi. La partie commence avec</p><h1 id="gname"></h1><p id="gn"></p></div>
-  <div class="btns"><button class="go" id="tovote">Passer au vote</button><button id="forgot">Revoir ma carte</button><button id="rev">Révéler sans voter</button></div>
-</main>
-<main id="s-vote" class="play" hidden>
-  <div class="head"><span id="vc"></span><button id="vquit">Quitter</button></div>
-  <div class="who"><div id="vav"></div><div><p>Vote secret de</p><h1 id="vname"></h1></div></div>
-  <p id="vq" style="font-weight:800"></p>
-  <div class="vg" id="vg"></div>
-  <div class="s2"><button class="go" id="vok" disabled></button></div>
-</main>
-
-<style>
-.box{background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:16px 14px;width:100%}
-#il{display:grid;gap:12px}
-#il .box{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 14px;align-items:center}
-#il h2{overflow-wrap:anywhere}
-#il .btns{grid-column:1/-1;grid-template-columns:1fr 1fr;margin-top:10px}
-#sol{text-align:center}#sol .big{font-size:clamp(28px,8.5vw,42px);margin:4px 0 8px}
-.rk{list-style:none;margin:0;padding:0;display:grid}
-.rk li{display:grid;grid-template-columns:26px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:2px solid #cfcfcf}
-.rk li:first-child{border:0}
-.rk b{overflow-wrap:anywhere}.rk .big{font-size:25px;text-align:right}.rk small{display:block;font-size:14px;color:#3d3d3d;line-height:1.35}
-.rk details{grid-column:1/-1}.rk dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 8px;font-size:16px}.rk dd{margin:0;font-weight:800;text-align:right}
-.rk summary{min-height:36px;font-size:15px}
-#who div{padding:6px 0}
-dialog{border:4px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);width:min(420px,calc(100% - 32px));padding:20px}
-dialog::backdrop{background:#141414b3}
-dialog p{margin:8px 0 16px}
-#dl:not([hidden]){margin-top:14px}#dl{display:grid;gap:8px;margin-bottom:10px;max-height:50vh;overflow:auto;padding:2px}
-</style>
-<main id="s-ver" class="play" hidden>
-  <h1 id="vt" style="font-size:clamp(28px,8vw,40px);text-align:center"></h1><p id="vs" style="text-align:center"></p>
-  <div id="il"></div><div style="flex:1"></div>
-  <button class="go" id="topts">Voir le mot et les points</button>
-</main>
-<main id="s-end" class="play" hidden>
-  <div class="box" id="sol"><p>Le mot secret était</p><p class="big" id="ew"></p><p id="eh"></p><p id="ei" style="font-weight:800"></p></div>
-  <div class="box" id="ptsbox"><h2 style="margin-bottom:6px">Pointage de la soirée</h2><ol class="rk" id="pts"></ol><details id="whod"><summary>Qui a voté pour qui ?</summary><div id="who"></div></details></div>
-  <div style="flex:1"></div>
-  <div class="btns"><button class="go" id="again">Nouvelle manche</button><button id="edit">Modifier la partie</button></div>
-</main>
-<main id="s-stat" class="play" hidden>
-  <div class="head"><h1 style="font-size:30px">Classement</h1><button id="sback">Retour</button></div>
-  <div class="chips"><button id="t0">Cette soirée</button><button id="t1">Depuis toujours</button></div>
-  <div class="box"><p id="nostat">Aucun point pour l'instant. Joue une manche avec un vote pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
-  <button id="zero"></button>
-  <details class="box"><summary>Copie de sauvegarde</summary><p class="note">Les joueurs sont gardés dans ce navigateur, sur cet appareil. Copie ce texte dans tes notes pour les récupérer plus tard ou les transférer sur un autre appareil.</p><textarea id="bk" rows="4" style="margin:10px 0" aria-label="Texte de sauvegarde"></textarea><div class="btns"><button id="bcopy">Copier ma sauvegarde</button><button id="brest">Restaurer à partir du texte</button></div><p id="bmsg" role="status" style="font-weight:800;margin-top:8px"></p></details>
-</main>
-<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div id="dl"></div><div class="btns"><button class="go" id="dy"></button><button id="dn">Annuler</button></div></dialog>
-
-<script src="mots.js"></script>
+<header><h1>Soirée jeux</h1><p>Choisis un jeu</p></header>
+<a class="jeu" id="a" href="imposteur.html"><div><h2>Trouvez les imposteurs</h2><p>Un mot secret. 3 joueurs et plus.</p></div><div class="c" id="ca" aria-hidden="true"></div></a>
+<a class="jeu" id="b" href="loup-garou.html"><svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="400" cy="300" r="140" fill="#f1e8d0"/><g fill="#d9cda9"><circle cx="335" cy="240" r="18"/><circle cx="485" cy="280" r="22"/><circle cx="455" cy="205" r="11"/></g><path fill="#1c2940" d="M0 340Q120 270 260 330T560 310 800 340V420H0Z"/><path fill="#141a26" d="M170 420l20-80h-13l30-92 30 92h-13l20 80ZM556 420l20-80h-13l30-92 30 92h-13l20 80ZM60 420l22-90H68l34-104 34 104h-14l22 90ZM660 420l22-90h-14l34-104 34 104h-14l22 90Z"/></svg><div><h2>Le loup-garou</h2><p>Un maître du jeu et 5 joueurs et plus.</p></div><div class="c" id="cb" aria-hidden="true"></div></a>
+<script src="commun.js"></script>
 <script>
-{
-const DB={};for(const k in RAW)DB[k]=RAW[k].split(';').map(x=>x.split('|'));
-const MINE='Mes mots',KEY='imposteurs-v2',OLD='imposteurs-v1',$=i=>document.getElementById(i);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rnd=n=>{const a=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
-const pl=(n,w,p=w+'s')=>`${n} ${n>1?p:w}`;
-
-/* ---------- personnages ---------- */
-const K='stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" '+K;
-const SKIN=[['Pêche','#f6cfae'],['Ivoire','#ffe6d2'],['Beige','#e8b088'],['Caramel','#c98a5b'],['Brun','#a8683f'],['Brun foncé','#6e4128']];
-const HC=[['Noir','#141414'],['Brun foncé','#4a2c1a'],['Châtain','#8a5229'],['Roux','#c2571a'],['Blond','#f2c14e'],['Blanc','#f3f3f3'],['Bleu','#2f62e0'],['Rose','#ff7fb0']];
-const BC=[['Bleu','#1743c9'],['Blanc','#ffffff'],['Rose','#ffa3c4'],['Noir','#141414'],['Bleu pâle','#7fb2ff'],['Vert','#1f7a4d'],['Rouge','#c8321f'],['Mauve','#8d6bd1']];
-const ARC='M23 47C20 12 80 12 77 47 68 30 32 30 23 47Z';
-// [nom, derrière la tête, devant]
-const HAIR=[
- ['Courts','','M24 46C20 14 80 10 77 46 70 32 56 30 48 33 38 36 30 36 24 46Z'],
- ['Carré','','M20 72C10 20 34 10 50 11 68 10 90 22 80 72L72 70 73 42C58 40 48 36 42 28 38 38 32 42 27 44L29 70Z'],
- ['Longs','M22 48C14 4 86 4 78 48L87 104H13Z','M23 48C22 10 78 10 77 48 70 34 58 28 44 28 40 36 32 42 23 48Z'],
- ['Bouclés','','@'],
- ['Afro','M50 2A38 38 0 1 1 49.9 2Z','M25 42C30 14 70 14 75 42 62 32 38 32 25 42Z'],
- ['Piquants','','M25 42 22 20 36 26 42 8 53 23 66 9 67 26 80 22 75 42C62 32 38 32 25 42Z'],
- ['Queue de cheval','M66 26C98 16 102 62 88 88 78 72 86 50 66 44Z',ARC],
- ['Chignon','M50 2A12 12 0 1 1 49.9 2Z',ARC],
- ['Couettes','M24 40C4 38 2 78 14 92 26 80 22 60 28 50ZM76 40C96 38 98 78 86 92 74 80 78 60 72 50Z',ARC],
- ['Crête','','M41 32C32 14 42 2 50 1 58 2 68 14 59 32 52 28 48 28 41 32Z'],
- ['Rasés','','']];
-const EYE=[['Ronds','<circle cx="39" cy="51" r="3.6"/><circle cx="61" cy="51" r="3.6"/>'],
- ['Grands',`<g fill="#fff" stroke="#141414" stroke-width="2.4"><circle cx="38" cy="51" r="7.5"/><circle cx="62" cy="51" r="7.5"/></g><circle cx="39" cy="52" r="3.4"/><circle cx="61" cy="52" r="3.4"/>`],
- ['Endormis',`<path d="M33 50q6 5 11 0M56 50q6 5 11 0" ${L}/>`],['Rieurs',`<path d="M33 53q6-8 11 0M56 53q6-8 11 0" ${L}/>`],
- ['Clin d\'œil',`<circle cx="39" cy="51" r="3.6"/><path d="M56 52h11" ${L}/>`],
- ['Méfiants',`<circle cx="39" cy="53" r="3.6"/><circle cx="61" cy="53" r="3.6"/><path d="M32 45l12 3M68 45l-12 3" ${L}/>`]];
-const MOU=[['Sourire',`<path d="M42 66q8 8 16 0" ${L}/>`],['Grand sourire','<path d="M41 65h18q-2 9-9 9t-9-9Z" fill="#fff" stroke="#141414" stroke-width="2.6"/>'],['Neutre',`<path d="M44 68h12" ${L}/>`],
- ['En coin',`<path d="M42 69q12 6 18-3" ${L}/>`],['Surpris',`<ellipse cx="50" cy="69" rx="4.5" ry="5.5" fill="#141414"/>`],['Langue sortie',`<path d="M46 67v5q4 6 8 0v-5Z" fill="#ff7fa0" stroke="#141414" stroke-width="2.4"/><path d="M41 66q9 4 18 0" ${L}/>`]];
-const ACC=['Aucun','Lunettes','Lunettes de soleil','Moustache','Barbe','Boucles d\'oreilles','Taches de rousseur','Joues roses'].map(x=>[x]);
-const HAT=['Aucun','Tuque','Casquette','Haut-de-forme','Couronne','Casque d\'écoute','Chapeau de fête'].map(x=>[x]);
-const PAT=['Uni','Rayé','Étoile','Note de musique','Cœur','Boutons'].map(x=>[x]);
-const PARTS=[['h','Cheveux',HAIR],['c','Couleur des cheveux',HC,1],['s','Peau',SKIN,1],['e','Yeux',EYE],['m','Bouche',MOU],['a','Accessoire',ACC],['t','Chapeau',HAT],['b','Couleur du chandail',BC,1],['p','Motif du chandail',PAT]];
-const rav=()=>{const v={};for(const[k,,l]of PARTS)v[k]=rnd(l.length);if(rnd(2))v.a=0;if(rnd(3))v.t=0;return v};
-const ava=(v,mask)=>{
- const b=BC[v.b][1],s=SKIN[v.s][1],h=HC[v.c][1],hc=v.b==0||v.b==4?'#ffa3c4':'#1743c9',dark=[0,3,5,6,7].includes(v.b),pc=dark?'#fff':'#141414';
- const cut=x=>v.t>0&&v.t<4?`<svg x="0" y="32" width="100" height="88" viewBox="0 32 100 88">${x}</svg>`:x;
- const back=HAIR[v.h][1],fr=HAIR[v.h][2];
- const front=fr=='@'?`<g fill="${h}" ${K}><circle cx="28" cy="32" r="11"/><circle cx="72" cy="32" r="11"/><circle cx="39" cy="20" r="12"/><circle cx="61" cy="20" r="12"/><circle cx="50" cy="24" r="12"/></g>`:fr?`<path d="${fr}" fill="${h}" ${K}/>`:'';
- const pat=['',`<path d="M12 101H88M8 111H92" stroke="${pc}" stroke-width="4"/>`,`<path d="M50 95l3.4 6.6 7.3 1-5.300 5.200 1.300 7.300-6.700-3.500-6.700 3.500 1.300-7.300-5.300-5.200 7.300-1Z" fill="${pc}"/>`,`<path d="M46 113V98l12-3v15" fill="none" stroke="${pc}" stroke-width="3"/><ellipse cx="43" cy="113" rx="4" ry="3" fill="${pc}"/><ellipse cx="55" cy="110" rx="4" ry="3" fill="${pc}"/>`,`<path d="M50 115C36 105 40 96 46 97q3 0 4 4 1-4 4-4c6-1 10 8-4 18Z" fill="${pc}"/>`,`<g fill="${pc}"><circle cx="50" cy="101" r="2.600"/><circle cx="50" cy="111" r="2.600"/></g>`][v.p];
- const gl='<circle cx="38" cy="51" r="9.500"/><circle cx="62" cy="51" r="9.500"/><path d="M47.500 50q2.500-2 5 0"/>';
- const acc=['',mask?'':`<g fill="none" stroke="#141414" stroke-width="2.600">${gl}</g>`,mask?'':`<g fill="#141414" stroke="#141414" stroke-width="2.600">${gl}</g><path d="M33 48l5-3M57 48l5-3" stroke="#fff" stroke-width="2"/>`,
-  `<path d="M50 60C44 56 36 60 34 65 42 66 47 65 50 62 53 65 58 66 66 65 64 60 56 56 50 60Z" fill="${h}" stroke="#141414" stroke-width="2"/>`,'',
-  `<g fill="#fff" stroke="#141414" stroke-width="2.200"><circle cx="22" cy="62" r="4"/><circle cx="78" cy="62" r="4"/></g>`,`<g fill="#7a3f1c"><circle cx="31" cy="61" r="1.500"/><circle cx="35.500" cy="64" r="1.500"/><circle cx="37" cy="59.500" r="1.500"/><circle cx="69" cy="61" r="1.500"/><circle cx="64.500" cy="64" r="1.500"/><circle cx="63" cy="59.500" r="1.500"/></g>`,`<g fill="#ff7f96" opacity=".75"><circle cx="33" cy="62" r="5"/><circle cx="67" cy="62" r="5"/></g>`][v.a];
- const beard=v.a==4?`<path d="M24 54C26 60 34 62 40 61 46 58 54 58 60 61 66 62 74 60 76 54 80 78 64 88 50 88S20 78 24 54Z" fill="${h}" stroke="#141414" stroke-width="2.600"/><ellipse cx="50" cy="68" rx="13" ry="7.500" fill="${s}"/>`:'';
- const hat=['',`<path d="M22 34H78C78 12 64 8 50 8S22 12 22 34Z" fill="${hc}" ${K}/><rect x="19" y="29" width="62" height="10" rx="5" fill="#fff" ${K}/><circle cx="50" cy="7" r="5.500" fill="#fff" ${K}/>`,
-  `<path d="M22 36C22 8 78 8 78 36Z" fill="${hc}" ${K}/><path d="M44 30C66 26 88 28 97 37 82 41 60 39 44 38Z" fill="${hc}" ${K}/>`,
-  `<path d="M31 30 28 3H72L69 30Z" fill="#141414" ${K}/><path d="M30.500 21H69.500L69 29H31Z" fill="${hc}"/><rect x="15" y="29" width="70" height="8" rx="4" fill="#141414" ${K}/>`,
-  `<path d="M26 31 21 8 37 19 50 3 63 19 79 8 74 31Z" fill="#ffb400" ${K}/>`,
-  `<path d="M20 50C14 2 86 2 80 50" fill="none" stroke="#141414" stroke-width="7"/><rect x="13" y="42" width="13" height="22" rx="6" fill="${hc}" ${K}/><rect x="74" y="42" width="13" height="22" rx="6" fill="${hc}" ${K}/>`,
-  `<path d="M35 26 50 2 65 26Q50 31 35 26Z" fill="${hc}" ${K}/><path d="M41 18l15 7" stroke="#fff" stroke-width="3"/>`][v.t];
- const eyes=mask?`<path d="M18 44C30 38 42 42 50 46 58 42 70 38 82 44 82 60 66 66 50 56 34 66 18 60 18 44Z" fill="#141414"/><ellipse cx="37" cy="51" rx="6.500" ry="4.500" fill="#fff"/><ellipse cx="63" cy="51" rx="6.500" ry="4.500" fill="#fff"/><circle cx="40" cy="51" r="3"/><circle cx="66" cy="51" r="3"/>`:EYE[v.e][1];
- return `<svg viewBox="0 0 100 118" aria-hidden="true">${back?cut(`<path d="${back}" fill="${h}" ${K}/>`):''}<path d="M6 118C6 94 24 86 50 86S94 94 94 118Z" fill="${b}" ${K}/>${pat}<path d="M40 74h20v14q-10 9-20 0Z" fill="${s}" ${K}/><ellipse cx="50" cy="50" rx="27" ry="30" fill="${s}" ${K}/>${beard}${front?cut(front):''}${hat}${v.a==5||v.a>5?acc:''}${eyes}${MOU[mask?3:v.m][1]}${v.a<4?acc:''}</svg>`};
-
-/* ---------- état et joueurs ---------- */
-const ST=['games','pts','imp','esc','gue','good','votes','team','wrong'];
-const clean=p=>{const v={},st={};for(const[k,,l]of PARTS){const n=Math.floor(+p?.av?.[k]);v[k]=n>=0&&n<l.length?n:0}for(const k of ST)st[k]=Math.max(0,Math.floor(+p?.st?.[k])||0);
- return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st}};
-const uid=()=>'p'+rnd(2**31).toString(36)+rnd(2**31).toString(36);
-const mk=(name='')=>{const av=rav();if(av.a==3||av.a==4)av.a=0;return clean({name,av})};
-let S={roster:[],table:[],ses:{},imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null,tab:0,groups:[],grp:null},editId=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const P=id=>S.roster.find(p=>p.id==id);
-const label=(p,i)=>p.name.trim()||(i>=0?'Joueur '+(i+1):'Sans nom');
-const ids=()=>S.table;
-const own=()=>S.own.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[:|;]\s*(.+)$/);return m&&m[1]?[m[1],m[2]]:[l.replace(/\s*[:|;]\s*$/,''),'Aucun indice']}).filter(x=>x[0]);
-const max=()=>Math.max(1,Math.floor(S.table.length/2));
-const list=()=>[...Object.keys(DB),...(own().length?[MINE]:[])];
-const addP=(name='')=>{const p=mk(name);S.roster.push(p);S.table.push(p.id);return p};
-
-const G=()=>S.groups.find(x=>x.id==S.grp),same=(a,b)=>a.length==b.length&&a.every((x,i)=>x==b[i]);
-const cleanG=x=>({id:/^g[a-z0-9]{4,20}$/.test(x?.id)?x.id:'g'+uid(),name:String(x?.name??'').trim().slice(0,30)||'Groupe',ids:[...new Set(Array.isArray(x?.ids)?x.ids:[])].filter(P).slice(0,30)});
-// Un joueur sans nom, hors de la table et de tout groupe, n'est pas conservé.
-const prune=()=>{S.roster=S.roster.filter(p=>p.name.trim()||S.table.includes(p.id)||S.groups.some(x=>x.ids.includes(p.id)));for(const k in S.ses)if(!P(k))delete S.ses[k]};
-function groups(){
- const a=G(),mod=a&&!same(a.ids,S.table);$('groups').hidden=!S.groups.length;
- $('groups').innerHTML=S.groups.map(x=>`<button data-gr="${x.id}" aria-pressed="${x.id==S.grp}">${esc(x.name)} (${x.ids.length})</button>`).join('');
- $('gnote').textContent=!S.groups.length?'Sauvegarde ta tablée sous un nom, comme Famille ou Amis, pour la retrouver en un toucher.':!a?'Touche un groupe pour l\'installer autour de la table.':mod?`La table a changé depuis la sauvegarde de « ${a.name} ».`:`« ${a.name} » est autour de la table.`;
- $('gsave').hidden=!mod;$('gact').hidden=!a;$('gnew').textContent=a?'Sauvegarder comme nouveau groupe':'Sauvegarder ce groupe'}
-function names(){groups();
- $('names').innerHTML=S.table.map((id,i)=>{const p=P(id),n=esc(label(p,i));return`<div class="row"><button class="face" data-e="${id}" aria-label="Modifier le personnage de ${n}">${ava(p.av)}</button><input id="n${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(p.name)}"><button class="sq" data-x="${i}" aria-label="Retirer ${n} de la table" ${S.table.length<4?'disabled':''}>×</button></div>`}).join('');
- $('add').disabled=S.table.length>=30;
- const rest=S.roster.filter(p=>!S.table.includes(p.id));$('savedbox').hidden=!rest.length;
- $('saved').innerHTML=rest.map(p=>`<button data-p="${p.id}" aria-label="Ajouter ${esc(label(p))} à la table">${ava(p.av)}<span>+ ${esc(label(p))}</span></button>`).join('');
- $('crowd').innerHTML=S.table.slice(0,5).map((id,i)=>ava(P(id).av,i==2)).join('')}
-function opts(){
- S.imp=Math.min(Math.max(1,S.imp),max());$('nimp').textContent=S.imp;$('less').disabled=S.imp<=1;$('more').disabled=S.imp>=max();
- $('maxi').textContent=`Maximum ${max()} pour ${S.table.length} joueurs.`;
- const C=list();S.cats=S.cats.filter(c=>C.includes(c));
- $('nw').textContent=`${pl(S.cats.length,'catégorie')}, ${pl(S.cats.reduce((n,c)=>n+(c==MINE?own():DB[c]).length,0),'mot')} en jeu.`;
- $('cats').innerHTML=C.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join('');
- $('all').textContent=S.cats.length==C.length?'Tout désélectionner':'Tout sélectionner';
- $('msg').hidden=!!S.cats.length;$('msg').textContent='Choisis au moins une catégorie.';$('start').disabled=!S.cats.length}
-
-/* ---------- éditeur ---------- */
-function editor(full){
- const p=P(editId),i=S.table.indexOf(editId);$('pic').innerHTML=ava(p.av);if(full){$('avn').value=p.name;$('avn').placeholder=i<0?'Nom du joueur':'Joueur '+(i+1)}
- $('ol').innerHTML=PARTS.map(([k,n,l,col])=>`<div><p>${n} : ${l[p.av[k]][0].toLowerCase()}</p><div class="o">${l.map((x,j)=>`<button data-k="${k}" data-j="${j}" aria-label="${esc(n+' : '+x[0])}" aria-pressed="${p.av[k]==j}" ${col?`class="c" style="background:${x[1]}"`:''}>${col?'':ava({...p.av,[k]:j,...(k=='h'?{t:0}:{})})}</button>`).join('')}</div></div>`).join('');save()}
-$('ol').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const{k,j}=b.dataset;P(editId).av[k]=+j;editor();$('ol').querySelector(`[data-k="${k}"][data-j="${j}"]`).focus({preventScroll:true})};
-$('avr').onclick=()=>{P(editId).av=rav();editor()};
-$('avn').oninput=e=>{P(editId).name=e.target.value;save()};$('avn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
-$('avok').onclick=()=>show('set');
-$('avdel').onclick=()=>{if(S.table.includes(editId)&&S.table.length<4)return ask('Il faut au moins 3 joueurs','Ajoute un autre joueur à la table avant de supprimer celui-ci.','',null);
- ask('Supprimer ce joueur ?','Son personnage, ses points et ses statistiques seront effacés pour de bon.','Supprimer',()=>{S.roster=S.roster.filter(p=>p.id!=editId);S.table=S.table.filter(x=>x!=editId);for(const x of S.groups)x.ids=x.ids.filter(y=>y!=editId);S.groups=S.groups.filter(x=>x.ids.length);delete S.ses[editId];S.g=null;show('set')})};
-
-/* ---------- manche ---------- */
-function deal(){
- const pool=S.cats.flatMap(c=>(c==MINE?own():DB[c]).map(x=>[...x,c]));
- let left=pool.filter(x=>!S.used.includes(x[0]));
- if(!left.length){const set=new Set(pool.map(x=>x[0]));S.used=S.used.filter(u=>!set.has(u));left=pool}
- const [w,h,c]=left[rnd(left.length)];S.used.push(w);
- const seen={},N=S.table.map((id,i)=>{const n=label(P(id),i),k=n.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${n} (${seen[k]})`:n});
- const o=N.map((_,i)=>i);for(let i=o.length-1;i;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}
- S.g={ids:[...S.table],N,A:S.table.map(id=>({...P(id).av})),w,h,c,imps:o.slice(0,S.imp).sort((a,b)=>a-b),first:rnd(N.length),i:0,seen:false,again:false,v:0,sel:[],V:[],gue:{},R:null};show('pass')}
-const cnt=(g,j)=>g.V.filter(a=>a.includes(j)).length,caught=(g,j)=>cnt(g,j)*2>g.N.length-1;
-function score(){
- const g=S.g;if(g.R)return;const all=g.imps.every(j=>caught(g,j));
- g.R=g.N.map((_,i)=>{const im=g.imps.includes(i),good=im?0:g.V[i].filter(j=>g.imps.includes(j)).length,c=im&&caught(g,i);
-  return im?{p:c?(g.gue[i]?2:0):3,t:c?(g.gue[i]?'Démasqué, mais a deviné le mot':'Imposteur démasqué'):'Imposteur jamais démasqué'}
-   :{p:good+(all?1:0),good,t:(good?`${pl(good,'imposteur')} ${good>1?'trouvés':'trouvé'}`:'Aucun imposteur trouvé')+(all?', tous démasqués':'')}});
- g.ids.forEach((id,i)=>{const p=P(id);if(!p)return;const s=p.st,r=g.R[i],im=g.imps.includes(i);s.games++;s.pts+=r.p;S.ses[id]=(S.ses[id]||0)+r.p;
-  if(im){s.imp++;if(!caught(g,i))s.esc++;else if(g.gue[i])s.gue++}else{s.good+=r.good;s.votes+=g.V[i].length;if(all)s.team++;s.wrong+=cnt(g,i)}})}
-const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1);
-
-/* ---------- écrans ---------- */
-function show(scr){
- S.scr=scr;hide();for(const x of['set','av','pass','go','vote','ver','end','stat'])$('s-'+x).hidden=x!=scr;
- const g=S.g;
- if(scr=='set'){names();opts();$('own').value=S.own}
- if(scr=='av')editor(1);
- if(scr=='pass'){paint(g.i);$('cnt').textContent=g.again?'Revoir sa carte':`Carte ${g.i+1} sur ${g.N.length}`;$('quit').hidden=g.again;$('pav').innerHTML=ava(g.A[g.i]);$('pname').textContent=g.N[g.i];
-  $('next').disabled=!g.seen;$('next').textContent=g.again?'Retour à la partie':g.i==g.N.length-1?'Commencer la partie':'Joueur suivant'}
- if(scr=='go'){$('gav').innerHTML=ava(g.A[g.first]);$('gname').textContent=g.N[g.first];const n=g.imps.length;$('gn').textContent=n>1?`${n} imposteurs se cachent parmi vous.`:'Un imposteur se cache parmi vous.'}
- if(scr=='vote')vote();
- if(scr=='ver')verdict();
- if(scr=='end'){$('ew').textContent=g.w;$('eh').textContent=`Indice : ${g.h}. Catégorie : ${g.c}.`;$('ei').textContent=(g.imps.length>1?'Les imposteurs : ':"L'imposteur : ")+and(g.imps.map(i=>g.N[i]));
-  $('ptsbox').hidden=!g.R;$('whod').open=false;if(g.R){const T=i=>S.ses[g.ids[i]]||0;
-  $('pts').innerHTML=g.N.map((_,i)=>i).sort((a,b)=>T(b)-T(a)||g.R[b].p-g.R[a].p).map(i=>`<li><b>${1+g.N.filter((_,j)=>T(j)>T(i)).length}</b>${ava(g.A[i],g.imps.includes(i))}<div><b>${esc(g.N[i])}</b><small>${g.R[i].t} : +${g.R[i].p}</small></div><span class="big">${T(i)}</span></li>`).join('');
-  $('who').innerHTML=g.V.map((a,i)=>`<div><b>${esc(g.N[i])}</b> : ${esc(and(a.map(j=>g.N[j])))}</div>`).join('')}}
- if(scr=='stat')stats();
- scrollTo(0,0);save()}
-function vote(){const g=S.g,n=g.imps.length;$('vc').textContent=`Vote ${g.v+1} sur ${g.N.length}`;$('vav').innerHTML=ava(g.A[g.v]);$('vname').textContent=g.N[g.v];
- $('vq').textContent=n>1?`Choisis ${n} suspects. Les autres ne regardent pas.`:'Qui est l\'imposteur ? Les autres ne regardent pas.';
- $('vg').innerHTML=g.N.map((x,j)=>j==g.v?'':`<button data-v="${j}" aria-pressed="${g.sel.includes(j)}">${ava(g.A[j])}<span>${esc(x)}</span></button>`).join('');
- $('vok').disabled=g.sel.length!=n;$('vok').textContent=g.sel.length==n?(g.v==g.N.length-1?'Voter et voir le résultat':'Voter et passer au suivant'):n>1?`${g.sel.length} sur ${n} choisis`:'Choisis un suspect'}
-$('vg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const g=S.g,j=+b.dataset.v,n=g.imps.length;
- if(g.sel.includes(j))g.sel=g.sel.filter(x=>x!=j);else if(g.sel.length<n)g.sel.push(j);else if(n==1)g.sel=[j];else return;vote();$('vg').querySelector(`[data-v="${j}"]`).focus({preventScroll:true});save()};
-$('vok').onclick=()=>{const g=S.g;if(g.sel.length!=g.imps.length)return;g.V[g.v]=g.sel;g.sel=[];if(++g.v>=g.N.length)show('ver');else show('vote')};
-function verdict(){const g=S.g,c=g.imps.filter(j=>caught(g,j));
- $('vt').textContent=g.imps.length>1?'Les imposteurs étaient':"L'imposteur était";
- $('vs').textContent=c.length?'Dernière chance : un imposteur démasqué dit à voix haute le mot qu\'il croit être le bon. Les joueurs jugent.':g.imps.length>1?'Aucun n\'a été démasqué !':'Il n\'a pas été démasqué !';
- $('il').innerHTML=g.imps.map(j=>{const k=cnt(g,j),q=caught(g,j);return`<div class="box">${ava(g.A[j],1)}<div><h2>${esc(g.N[j])}</h2><p>${pl(k,'vote')} sur ${g.N.length-1}. <b>${q?'Démasqué':'Pas démasqué'}</b></p></div>${q?`<div class="btns"><button data-g="${j}" data-r="1" aria-pressed="${g.gue[j]===true}">Mot deviné</button><button data-g="${j}" data-r="0" aria-pressed="${g.gue[j]===false}">Raté</button></div>`:''}</div>`}).join('');
- $('topts').disabled=c.some(j=>g.gue[j]===undefined)}
-$('il').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.g.gue[b.dataset.g]=b.dataset.r=='1';verdict();save()}};
-$('topts').onclick=()=>{score();show('end')};
-
-/* ---------- classement ---------- */
-function stats(){const life=S.tab;$('t0').setAttribute('aria-pressed',!life);$('t1').setAttribute('aria-pressed',!!life);
- const v=p=>life?p.st.pts:S.ses[p.id]||0,A=S.roster.filter(p=>life?p.st.games:p.id in S.ses).sort((a,b)=>v(b)-v(a)||a.st.games-b.st.games);
- $('nostat').hidden=!!A.length;$('zero').hidden=!A.length;$('zero').textContent=life?'Effacer toutes les statistiques':'Recommencer la soirée à zéro';
- $('rank').innerHTML=A.map(p=>{const s=p.st,q=s.games-s.imp,pc=(a,b)=>b?`${Math.round(a/b*100)} %`:'aucun';
-  return`<li><b>${1+A.filter(x=>v(x)>v(p)).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${life?`${pl(s.games,'manche')}, ${(s.pts/s.games).toFixed(1).replace('.',',')} pt par manche`:'Pointage de la soirée'}</small></div><span class="big">${v(p)}</span>${life?`<details><summary>Statistiques</summary><dl><dt>Votes justes</dt><dd>${pc(s.good,s.votes)}</dd><dt>Manches où tous ont été démasqués</dt><dd>${s.team} sur ${q}</dd><dt>Votes reçus en étant innocent</dt><dd>${s.wrong}</dd><dt>Fois imposteur</dt><dd>${s.imp}</dd><dt>Jamais démasqué</dt><dd>${s.esc} sur ${s.imp}</dd><dt>Démasqué, mot deviné</dt><dd>${s.gue}</dd></dl></details>`:''}</li>`}).join('')}
-$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');$('t0').onclick=()=>{S.tab=0;stats();save()};$('t1').onclick=()=>{S.tab=1;stats();save()};
-$('zero').onclick=()=>S.tab?ask('Effacer les statistiques ?','Les points et les statistiques de tous les joueurs seront effacés. Les personnages restent.','Effacer',()=>{for(const p of S.roster)for(const k of ST)p.st[k]=0;S.ses={};show('stat')})
- :ask('Recommencer la soirée ?','Le pointage de la soirée revient à zéro. Les statistiques depuis toujours restent.','Recommencer',()=>{S.ses={};show('stat')});
-$('bcopy').onclick=async()=>{const t=JSON.stringify({imposteurs:2,roster:S.roster,groups:S.groups,own:S.own});$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bmsg').textContent='Copié. Colle ce texte dans tes notes.'}catch{$('bk').focus();$('bk').select();$('bmsg').textContent='Sélectionne le texte ci-dessus et copie-le.'}};
-$('brest').onclick=()=>{let d;try{d=JSON.parse($('bk').value)}catch{}if(!Array.isArray(d?.roster)||!d.roster.length)return void($('bmsg').textContent='Ce texte n\'est pas une sauvegarde valide.');
- const R=[...new Map(d.roster.slice(0,300).map(clean).map(p=>[p.id,p])).values()];
- ask('Restaurer cette sauvegarde ?',`${pl(R.length,'joueur')} dans la sauvegarde. Les joueurs qui portent le même identifiant seront remplacés, les autres restent.`,'Restaurer',()=>{for(const p of R){const i=S.roster.findIndex(x=>x.id==p.id);i<0?S.roster.push(p):S.roster[i]=p}if(S.table.every(id=>!P(id).name.trim()&&!P(id).st.games)&&R.length>2){const T=S.table;S.table=R.slice(0,30).map(p=>p.id);S.roster=S.roster.filter(p=>!T.includes(p.id)||S.table.includes(p.id))}for(const x of(Array.isArray(d.groups)?d.groups:[]).slice(0,100).map(cleanG).filter(x=>x.ids.length)){const i=S.groups.findIndex(y=>y.id==x.id);i<0?S.groups.push(x):S.groups[i]=x}if(typeof d.own=='string'&&d.own&&!S.own)S.own=d.own;$('bmsg').textContent='Sauvegarde restaurée.';show('stat')})};
-
-/* ---------- couleur de carte : une couleur et un motif par place à la table (30 combinaisons uniques) ---------- */
-const CARD=[['#1743c9',1],['#ffa3c4',0],['#17693f',1],['#ff8126',0],['#6a35b0',1],['#92d3ff',0],['#b92a1a',1],['#a9eec6',0],['#0a6f78',1],['#d9b8ff',0]];
-const MOT=[k=>[`radial-gradient(${k} 5px,transparent 5.500px)`,'34px 34px'],k=>[`repeating-linear-gradient(45deg,${k} 0 12px,transparent 12px 34px)`,'auto'],k=>[`conic-gradient(${k} 25%,transparent 0 50%,${k} 0 75%,transparent 0)`,'64px 64px'],k=>[`repeating-linear-gradient(0deg,${k} 0 10px,transparent 10px 36px)`,'auto'],k=>[`repeating-linear-gradient(90deg,${k} 0 10px,transparent 10px 36px)`,'auto']];
-const paint=i=>{const[c,w]=CARD[i%10],[m,z]=MOT[(i+(i/10|0))%5](w?'#ffffff24':'#0000001c'),e=$('s-pass').style;for(const[k,v]of[['c',c],['f',w?'#fff':'#141414'],['m',m],['z',z]])e.setProperty('--'+k,v)};
-
-/* ---------- carte secrète : visible seulement pendant l'appui ---------- */
-const card=$('card'),COVER='<svg id="hidemask" viewBox="0 -2 120 60"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414" stroke="currentColor" stroke-width="2.500"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>';
-var held=false;
-function reveal(){
- const g=S.g;if(!g||held||S.scr!='pass')return;held=true;
- const im=g.imps.includes(g.i),t=im?g.h:g.w,sec=$('sec');
- const H=card.offsetHeight;card.style.flex='none';card.style.height=H+'px';card.style.minHeight=0;card.classList.add('on');
- sec.innerHTML=`<span id="role">Tu es ${im?'imposteur':'joueur'}</span><span id="lab">${im?'Ton indice':'Le mot secret'}</span><span class="big" id="word"><span>${esc(t)}</span></span><svg id="swoosh" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16Q50 0 98 10" fill="none" stroke="#ffd02e" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
- // Le plus gros possible, sans couper un mot ni déborder de la carte.
- const w=$('word');let z=104;do w.style.fontSize=(z-=4)+'px';while(z>24&&(w.scrollWidth>w.clientWidth||$('swoosh').getBoundingClientRect().bottom-$('role').getBoundingClientRect().top>sec.clientHeight-32));
- $('swoosh').style.width=Math.min(w.clientWidth,Math.max(110,w.firstChild.getBoundingClientRect().width))+'px';
- $('ptxt').textContent='Relâche pour cacher';$('next').disabled=true}
-function hide(){
- const was=held;held=false;$('sec').innerHTML=COVER;card.classList.remove('on');card.style.cssText='';$('ptxt').textContent='Maintiens ton doigt ici';
- if(was&&S.g){S.g.seen=true;$('next').disabled=false;save()}}
-card.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{card.setPointerCapture(e.pointerId)}catch{}reveal()});
-for(const x of['pointerup','pointercancel','lostpointercapture','blur'])card.addEventListener(x,()=>held&&hide());
-card.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-card.addEventListener('contextmenu',e=>e.preventDefault());
-card.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)reveal()}});
-card.addEventListener('keyup',()=>held&&hide());
-addEventListener('blur',()=>held&&hide());document.addEventListener('visibilitychange',()=>held&&hide());
-
-/* ---------- boutons ---------- */
-let yes=null;
-function ask(t,p,y,fn,items=''){$('dt').textContent=t;$('dp').textContent=p;$('dp').hidden=!p;$('dl').innerHTML=items;$('dl').hidden=!items;$('dy').hidden=!y;$('dy').textContent=y;$('dn').textContent=y||items?'Annuler':'D\'accord';yes=fn;$('dlg').showModal()}
-$('dy').onclick=()=>{$('dlg').close();yes()};$('dn').onclick=()=>$('dlg').close();
-$('dl').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('dlg').close();Object.assign(S.g,{i:+b.dataset.p,seen:false,again:true});show('pass')}};
-$('names').oninput=e=>{P(S.table[+e.target.id.slice(1)]).name=e.target.value;save()};
-$('names').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('n'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
-$('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){editId=b.dataset.e;return show('av')}
- S.table.splice(+b.dataset.x,1);prune();names();opts();save()};
-$('saved').onclick=e=>{const b=e.target.closest('[data-p]');if(b&&S.table.length<30){S.table.push(b.dataset.p);names();opts();save()}};
-const askName=(t,y,v,fn)=>{ask(t,'',y,()=>fn($('gin').value.trim().slice(0,30)||v||'Groupe '+(S.groups.length+1)),`<input id="gin" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nom du groupe" placeholder="Nom du groupe" value="${esc(v)}">`);$('gin').focus();$('gin').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('dy').click()}}};
-$('groups').onclick=e=>{const b=e.target.closest('[data-gr]');if(!b)return;S.grp=b.dataset.gr;S.table=[...G().ids];while(S.table.length<3)addP();prune();names();opts();save()};
-$('gnew').onclick=()=>askName('Nommer le groupe','Sauvegarder','',n=>{const x={id:'g'+uid(),name:n,ids:[...S.table]};S.groups.push(x);S.grp=x.id;groups();save()});
-$('gren').onclick=()=>askName('Renommer le groupe','Renommer',G().name,n=>{G().name=n;groups();save()});
-$('gsave').onclick=()=>{G().ids=[...S.table];prune();names();save()};
-$('gdel').onclick=()=>ask(`Supprimer « ${G().name} » ?`,'Seul le groupe sera supprimé. Les joueurs et leurs points restent.','Supprimer',()=>{S.groups=S.groups.filter(x=>x.id!=S.grp);S.grp=null;prune();names();save()});
-$('add').onclick=()=>{addP();names();opts();save();$('n'+(S.table.length-1)).focus()};
-$('less').onclick=()=>{S.imp--;opts();save()};$('more').onclick=()=>{S.imp++;opts();save()};
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!=c):[...S.cats,c];opts();save()};
-$('all').onclick=()=>{S.cats=S.cats.length==list().length?[]:list();opts();save()};
-$('own').oninput=e=>{const had=own().length;S.own=e.target.value;if(!had&&own().length)S.cats.push(MINE);opts();save()};
-$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
-$('next').onclick=()=>{const g=S.g;if(held||!g.seen)return;if(g.again||g.i==g.N.length-1)return show('go');g.i++;g.seen=false;show('pass')};
-const quit=()=>ask('Quitter la manche ?','La manche en cours sera perdue. Les joueurs et leurs points restent.','Quitter',()=>{S.g=null;show('set')});$('quit').onclick=$('vquit').onclick=quit;
-$('tovote').onclick=()=>show('vote');
-$('rev').onclick=()=>ask('Révéler sans voter ?','Le mot et les imposteurs vont apparaître. Personne ne gagne de points.','Révéler',()=>show('end'));
-$('forgot').onclick=()=>ask('Qui veut revoir sa carte ?','Les autres regardent ailleurs.','',null,S.g.N.map((n,i)=>`<button data-p="${i}">${esc(n)}</button>`).join(''));
-
-/* ---------- démarrage ---------- */
-{let s=null,o=null;try{s=JSON.parse(localStorage.getItem(KEY));o=JSON.parse(localStorage.getItem(OLD))}catch{}
- if(s&&Array.isArray(s.roster)){S={...S,...s};S.roster=S.roster.map(clean);S.table=S.table.filter(P);S.groups=(Array.isArray(S.groups)?S.groups:[]).map(cleanG).filter(x=>x.ids.length);if(!G())S.grp=null}
- else if(o&&Array.isArray(o.names)){for(const n of o.names)addP(String(n).trim());S.imp=o.imp||1;S.own=o.own||'';S.cats=[...(o.cats||S.cats)].map(c=>c=='Sports et loisirs'?'Sports':c)}
- for(const n=S.roster.length?3:4;S.table.length<n;)addP();
- show(S.scr=='stat'?'stat':S.g&&!['set','av'].includes(S.scr)?S.scr:'set')}
-try{if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
-}
+{save();const A=S.table.map(id=>P(id).av),R=['sorciere','loup','villageois'];
+$('ca').innerHTML=A.slice(0,3).map((a,i)=>ava(a,i==1)).join('');
+$('cb').innerHTML=R.map((r,i)=>ava(A[(i+1)%A.length],0,r)).join('')}
 </script>
 </body>
 </html>

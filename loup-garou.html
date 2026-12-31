@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le loup-garou</title>
+<meta name="description" content="Jeu du loup-garou en français, avec maître du jeu, à jouer en groupe sur un seul appareil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Le loup-garou">
+<meta property="og:description" content="La nuit tombe sur le village. Qui sera encore là demain ?">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-loup.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un loup-garou parmi des villageois devant une pleine lune">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#141a26">
+<link rel="stylesheet" href="commun.css">
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:100 900;src:url(grenze.woff2) format("woff2");font-display:swap}
+:root{--y:#141a26;--ink:#f1e8d0;--w:#222b3d;--b:#f1e8d0;--bt:#141a26;--mut:#c9c5b6;--tile:#93a4bd;--sep:#4a556c;--dis:#2a3142;--dist:#9aa1ae;--nx:#2a3142;--pill:#a3201b;--pillt:#fff;--sel:#93a4bd;--tf:"Grenze Gotisch","Bowlby One",serif;--tw:800}
+body{color-scheme:dark}
+h1,h2,.big{letter-spacing:.005em;line-height:1}
+h2{font-size:32px}
+#top{padding:0;overflow:hidden;max-width:none;isolation:isolate}
+#top>*{position:relative}
+#top #home{position:absolute;z-index:2}
+#top h1{font-size:clamp(56px,16vw,92px);padding-top:56px;text-shadow:0 3px 0 #141a26}
+#sky{position:absolute!important;inset:0;height:100%;z-index:-1}
+#crowd{margin-top:28px;align-items:end}
+#crowd svg:nth-child(3){width:min(30vw,215px);margin-top:0}
+#set{border-top-color:#f1e8d0}
+.play h1{font-size:40px}
+#nimp{font-family:Figtree}
+.big{font-variant-numeric:lining-nums}
+#s-pass h1{font-family:Figtree}
+#s-pass #word{font-family:var(--tf);font-weight:850;letter-spacing:0;line-height:.9}
+#pav svg,.rk svg,#saved svg,#names svg,.vg svg,.tag svg{background:#93a4bd;border-radius:12px}
+#names svg,.o svg{background:none}
+#pic svg{border-radius:14px 14px 0 0;background:#93a4bd}
+#card.on #pad{height:clamp(46px,calc((100vh - 560px)*.45),110px)}#sec{padding-block:8px}
+#sec{gap:clamp(5px,1.4vh,12px)}
+#cos{width:clamp(64px,calc((100vh - 600px)*.45 + 38px),150px);flex:none}#sec #swoosh{height:14px}.big1 svg{background:#93a4bd;border-radius:18px}#cos svg{background:#93a4bd;border-radius:18px}
+#lab{font-size:clamp(17px,5vw,22px);padding:3px 20px}
+#desc{font-weight:700;font-size:17px;line-height:1.3;max-width:36ch;text-wrap:balance}
+.vg button[aria-pressed=true] span::before{content:"✓ Choisi"}
+#roles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+#roles button{padding:8px 4px;font-size:15px;line-height:1.2;align-content:start}#roles svg{width:72px}
+#roles button[aria-pressed=true] span::before{content:"✓ Dans la partie"}#roles button span::before{content:"Absent";font-size:13px;font-weight:700}
+#sum{font-weight:800}
+.say{background:#f1e8d0;color:#141a26;border-radius:22px;padding:16px 18px;font-size:20px;font-weight:700;line-height:1.35}
+.say small{display:block;font-size:14px;font-weight:800;margin-bottom:4px;color:#7d1814}
+.say p+p{margin-top:8px}
+#s-mj .head .row{gap:8px}
+#s-mj .head button{padding:6px 14px;min-height:44px}
+#mx{display:grid;gap:12px}#mx:empty,#mg:empty,#minfo:empty,#mend:empty,#mt:empty{display:none}
+#mg{flex:none}
+.dead{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 14px;align-items:center}.dead svg{background:#93a4bd;border-radius:14px}
+.dead b{font-size:21px;overflow-wrap:anywhere}
+#clock{text-align:center}#clock .big{font-family:Figtree;font-weight:900;font-size:56px;font-variant-numeric:tabular-nums}
+#clock .chips{justify-content:center;margin-top:8px}
+.tag{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;text-align:left}.tag small{display:block;color:var(--mut);font-size:14px}.tag.x{opacity:.62}.tag.x b{text-decoration:line-through}
+#win{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#win div{width:min(28vw,120px);text-align:center;font-weight:800;overflow-wrap:anywhere}#win svg{background:#93a4bd;border-radius:14px;margin-bottom:4px}
+#log p{padding:7px 0;border-top:2px solid var(--sep)}
+.rl{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<main id="s-set">
+  <header id="top"><svg id="sky" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#263650" d="M0 0h800v420H0z"/><circle cx="400" cy="345" r="128" fill="#f1e8d0"/><g fill="#d9cda9"><circle cx="335" cy="290" r="18"/><circle cx="452" cy="262" r="12"/><circle cx="488" cy="318" r="20"/></g><path fill="#1c2940" d="M0 330Q120 250 260 320T560 300 800 330V420H0Z"/><g fill="#141a26"><path d="M0 420V300l30-90 30 90h-14l26 70h-16l20 50ZM80 420l16-60H86l24-74 24 74h-10l18 60ZM660 420l18-60h-11l26-80 26 80h-11l18 60ZM726 420l20-70h-14l34-110 34 110v70Z"/><path d="M160 420v-70l44-42 44 42v70ZM556 420v-62l40-40 40 40v62ZM216 306v-22h14v36Z"/></g><g fill="#ffcf4a"><path d="M190 366h13v16h-13ZM208 366h13v16h-13ZM588 372h16v18h-16Z"/></g></svg>
+    <a id="home" href="./">Tous les jeux</a><h1>Le loup-garou</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div class="cols">
+    <section id="tablebox"></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>Le maître du jeu</h2><p class="note">Il garde l'appareil après la distribution, raconte la nuit et ne reçoit pas de carte.</p><div id="mj" class="chips"></div></section>
+      <section><h2>Les loups-garous</h2><div id="step"><button class="sq" id="less" aria-label="Un loup de moins">−</button><span class="big" id="nimp" aria-live="polite">2</span><button class="sq" id="more" aria-label="Un loup de plus">+</button></div></section>
+      <section><h2>Les rôles spéciaux</h2><p id="sum" role="status"></p><div id="roles" class="vg"></div><button id="auto">Choisir pour moi selon le nombre de joueurs</button><button id="ocap" aria-pressed="false">Élire un capitaine</button><p class="note">Le capitaine est élu le premier jour. Son vote compte double.</p></section>
+    </div>
+  </div></div>
+  <div id="how"><div><h2>Comment jouer</h2><ol><li>Chacun regarde sa carte en secret, puis l'appareil va au maître du jeu.</li><li>La nuit, tout le monde ferme les yeux. Le maître du jeu lit le texte à l'écran, réveille les rôles un par un et touche leurs choix.</li><li>Le jour, le village apprend qui a disparu, discute, puis vote à main levée pour éliminer un suspect. Le rôle d'une personne éliminée est révélé.</li><li>Le village gagne quand tous les loups sont éliminés. Les loups gagnent quand ils sont aussi nombreux que les autres.</li><li>Si un loup et un innocent sont amoureux, ils gagnent ensemble en étant les deux derniers en vie.</li></ol></div>
+  <div><h2>Les rôles</h2><ul id="rlist"></ul></div></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Distribuer les cartes</button></div></div>
+</main>
+
+<main id="s-mj" class="play" hidden>
+  <div class="head"><span id="mh"></span><div class="row"><button id="mundo">Reculer</button><button id="mroles">Les rôles</button></div></div>
+  <h1 id="mt"></h1><div id="msay" class="say"></div><p id="minfo" style="font-weight:800"></p><div id="mx"></div><div id="mg" class="vg"></div><p id="mend"></p>
+  <div style="flex:1"></div><div class="s2 btns"><button class="go" id="mok"></button><button id="malt"></button></div>
+</main>
+
+<main id="s-end" class="play" hidden>
+  <h1 id="et" style="text-align:center;font-size:clamp(44px,13vw,64px)"></h1><p id="es" style="text-align:center"></p><div id="win"></div>
+  <div class="box"><h2>Tous les rôles</h2><div id="all" class="rl" style="margin-top:12px"></div></div>
+  <details class="box"><summary>Le récit de la partie</summary><div id="log"></div></details>
+  <div class="btns"><button class="go" id="again">Nouvelle partie</button><button id="edit">Modifier la partie</button><button id="eundo">Reculer d’une étape</button></div>
+</main>
+
+<main id="s-stat" class="play" hidden>
+  <div class="head"><h1>Classement</h1><button id="sback">Retour</button></div>
+  <div class="box"><p id="nostat">Aucune victoire pour l'instant. Termine une partie pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
+  <button id="zero">Effacer les statistiques du loup-garou</button><div id="backup"></div>
+</main>
+
+<script src="commun.js"></script>
+<script>
+monte();
+{
+const LK='loup-garou-v1',WOLF='loup';
+const ROLE={
+ loup:['Loup-garou','Chaque nuit, choisis une victime avec les autres loups. Le jour, joue l\'innocent.'],
+ villageois:['Villageois','Tu n\'as aucun pouvoir, sauf ta parole. Démasque les loups et vote.'],
+ voyante:['Voyante','Chaque nuit, tu découvres le vrai rôle d\'une personne.'],
+ sorciere:['Sorcière','Tu as deux potions, une fois chacune : une qui sauve, une qui élimine.'],
+ chasseur:['Chasseur','Si tu es éliminé, tu emportes une personne avec toi.'],
+ cupidon:['Cupidon','La première nuit, tu unis deux amoureux. Si l\'un disparaît, l\'autre aussi.'],
+ garde:['Garde','Chaque nuit, tu protèges une personne des loups. Jamais la même deux nuits de suite.'],
+ fille:['Petite fille','Tu peux entrouvrir les yeux quand les loups choisissent. Ne te fais pas prendre\u00a0!'],
+ ancien:['Ancien','Tu survis à la première attaque des loups.']};
+const SPEC=['voyante','sorciere','chasseur','cupidon','garde','fille','ancien'];
+// Nombre de joueurs à partir duquel la suggestion ajoute chaque rôle.
+const FROM={voyante:5,sorciere:6,chasseur:7,cupidon:9,garde:10,fille:11,ancien:12},MODEL={h:0,c:1,s:0,e:0,m:0,a:0,t:0,b:0,p:0};
+const rn=r=>ROLE[r][0],suggest=n=>({w:n<7?1:n<12?2:n<18?3:n<24?4:5,r:SPEC.filter(r=>n>=FROM[r])});
+let L={mj:'x',auto:true,w:1,r:[],cap:false,scr:'set',g:null};
+try{const s=JSON.parse(localStorage.getItem(LK));if(s&&typeof s=='object')L={...L,...s}}catch{}
+
+/* ---------- réglages ---------- */
+const playing=()=>S.table.filter(id=>id!=L.mj);
+function opts(){
+ if(L.mj!='x'&&!S.table.includes(L.mj))L.mj='x';
+ const n=playing().length,mx=Math.max(1,Math.floor((n-1)/2));if(L.auto){const s=suggest(n);L.w=s.w;L.r=s.r}
+ L.w=Math.min(Math.max(1,L.w),mx);
+ $('mj').innerHTML=[['x','Quelqu\'un d\'autre'],...S.table.map((id,i)=>[id,label(P(id),i)])].map(([id,t])=>`<button data-m="${id}" aria-pressed="${id==L.mj}">${esc(t)}</button>`).join('');
+ $('nimp').textContent=L.w;$('less').disabled=L.w<=1;$('more').disabled=L.w>=mx;
+ $('roles').innerHTML=SPEC.map(r=>`<button data-r="${r}" aria-pressed="${L.r.includes(r)}">${ava(MODEL,0,r)}<span>${rn(r)}</span></button>`).join('');
+ $('ocap').setAttribute('aria-pressed',L.cap);$('ocap').textContent=(L.cap?'✓ ':'')+'Élire un capitaine';$('auto').disabled=L.auto;
+ const v=n-L.w-L.r.length,bad=n<5?'Il faut au moins 5 joueurs, en plus du maître du jeu.':v<0?`Il y a ${pl(-v,'rôle')} de trop pour ${n} joueurs.`:'';
+ $('sum').textContent=n<5?'':`${n} joueurs : ${pl(L.w,'loup')}, ${pl(L.r.length,'rôle spécial','rôles spéciaux')}, ${v<0?0:pl(v,'villageois','villageois')}.`;
+ $('msg').hidden=!bad;$('msg').textContent=bad;$('start').disabled=!!bad}
+$('rlist').innerHTML=Object.keys(ROLE).map(r=>`<li><b>${rn(r)}</b> : ${ROLE[r][1]}</li>`).join('');
+$('mj').onclick=e=>{const b=e.target.closest('[data-m]');if(b){L.mj=b.dataset.m;opts();save()}};
+$('less').onclick=()=>{L.auto=false;L.w--;opts();save()};$('more').onclick=()=>{L.auto=false;L.w++;opts();save()};
+$('roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;L.auto=false;L.r=L.r.includes(r)?L.r.filter(x=>x!=r):[...L.r,r];opts();save()};
+$('auto').onclick=()=>{L.auto=true;opts();save()};$('ocap').onclick=()=>{L.cap=!L.cap;opts();save()};
+
+/* ---------- distribution ---------- */
+function deal(){
+ const ids=playing(),n=ids.length,seen={},N=ids.map(id=>{const t=label(P(id),S.table.indexOf(id)),k=t.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${t} (${seen[k]})`:t});
+ const R=[...Array(L.w).fill(WOLF),...L.r];while(R.length<n)R.push('villageois');
+ for(let i=n-1;i;i--){const j=rnd(i+1);[R[i],R[j]]=[R[j],R[i]]}
+ const m=P(L.mj);
+ L.g={ids,N,R,A:ids.map(id=>({...P(id).av})),al:N.map(()=>true),mj:m?m.id:null,mn:m?label(m,S.table.indexOf(m.id)):'',ma:m?{...m.av}:null,opt:L.cap,
+  i:0,seen:false,again:false,night:0,steps:[],step:0,sel:[],heal:false,t:{},lov:[],prev:null,pot:{heal:true,kill:true},old:true,cap:null,hunt:[],news:[],nt:'',note:'',after:'',log:[],win:null,hist:[]};
+ show('pass')}
+
+/* ---------- moteur ---------- */
+const alive=g=>g.N.map((_,i)=>i).filter(i=>g.al[i]),who=(g,r)=>alive(g).filter(i=>g.R[i]==r),nm=(g,a)=>and(a.map(i=>g.N[i]));
+const mixed=g=>g.lov.length==2&&g.lov.every(i=>g.al[i])&&(g.R[g.lov[0]]==WOLF)!=(g.R[g.lov[1]]==WOLF);
+// Garde une copie avant chaque étape, pour le bouton Reculer.
+function act(fn){const g=L.g,{hist,...x}=g;hist.push(JSON.stringify({x,scr:L.scr}));if(hist.length>80)hist.shift();fn(g)}
+function undo(){const g=L.g,h=g.hist.pop();if(!h)return;if(g.win)tally(g,-1);const o=JSON.parse(h);L.g={...o.x,hist:g.hist};stop();show(o.scr)}
+function night(g){g.night++;g.t={};g.step=0;g.sel=[];g.heal=false;
+ const has=r=>who(g,r).length;g.steps=['dodo',...(g.night==1&&has('cupidon')?['cupidon','amour']:[]),...(has('voyante')?['voyante']:[]),...(has('garde')?['garde']:[]),'loup',...(has('sorciere')?['sorciere']:[])];show('night')}
+function die(g,i,why){if(!g.al[i])return;g.al[i]=false;g.news.push({i,why});if(g.R[i]=='chasseur')g.hunt.push(i);
+ if(g.lov.includes(i))die(g,g.lov.find(x=>x!=i),'amour')}
+const WHY={nuit:'n\'a pas survécu à la nuit',vote:'est éliminé par le village',amour:'meurt de chagrin d\'amour',tir:'est emporté par le chasseur'};
+const tell=g=>g.news.map(d=>`${g.N[d.i]} (${rn(g.R[d.i])}) ${WHY[d.why]}`).join('. ');
+function dawn(g){const t=g.t,l=[];g.news=[];g.note='';g.nt='nuit';g.after='day';
+ if(t.voyante!=null)l.push(`La voyante découvre ${g.N[t.voyante]} (${rn(g.R[t.voyante])})`);
+ if(t.garde!=null)l.push(`Le garde protège ${g.N[t.garde]}`);
+ l.push(t.loup!=null?`Les loups attaquent ${g.N[t.loup]}`:'Les loups n\'attaquent personne');
+ if(t.heal){g.pot.heal=false;l.push('La sorcière utilise sa potion qui sauve')}
+ if(t.kill!=null){g.pot.kill=false;l.push(`La sorcière empoisonne ${g.N[t.kill]}`)}
+ if(t.loup!=null&&t.garde!==t.loup&&!t.heal){if(g.R[t.loup]=='ancien'&&g.old){g.old=false;g.note='Pour toi seulement : l\'ancien a survécu à une attaque des loups. La prochaine sera la bonne.';l.push('L\'ancien survit à l\'attaque')}else die(g,t.loup,'nuit')}
+ if(t.kill!=null)die(g,t.kill,'nuit');
+ g.prev=t.garde??null;l.push(g.news.length?tell(g):'Personne ne disparaît');g.log.push([`Nuit ${g.night}`,l.join('. ')+'.']);show('news')}
+function victory(g){const a=alive(g),w=who(g,WOLF).length;if(!a.length)return'personne';if(a.length==2&&mixed(g))return'amour';if(!w)return'village';if(w==a.length)return'loups';return w>=a.length-w&&!mixed(g)?'loups':null}
+function next(g){
+ g.sel=[];while(g.hunt.length&&!alive(g).length)g.hunt.shift();
+ if(g.hunt.length)return show('hunt');
+ const w=victory(g);if(w){g.win=w;tally(g,1);return show('end')}
+ if(g.opt&&(g.cap==null||!g.al[g.cap]))return show('cap');
+ g.after=='day'?show('day'):night(g)}
+const winners=g=>g.N.map((_,i)=>i).filter(i=>g.win=='village'?g.R[i]!=WOLF:g.win=='loups'?g.R[i]==WOLF:g.win=='amour'&&g.lov.includes(i));
+function tally(g,k){const W=winners(g);g.ids.forEach((id,i)=>{const s=P(id)?.lg;if(!s)return;const w=g.R[i]==WOLF,v=W.includes(i);for(const[f,on]of[['games',1],['wins',v],['wolf',w],['wwins',w&&v],['surv',g.al[i]]])if(on)s[f]=Math.max(0,s[f]+k)});
+ const m=P(g.mj)?.lg;if(m)m.mj=Math.max(0,m.mj+k)}
+
+/* ---------- écran du maître du jeu ---------- */
+// Chaque vue : t titre, say à lire, info, x contenu, grid joueurs à toucher, n nombre à choisir, ok texte du bouton, can, go, alt [texte, action], end à lire ensuite
+const deadBox=(g,d)=>`<div class="box dead">${ava(g.A[d.i],0,g.R[d.i])}<div><b>${esc(g.N[d.i])}</b><p>${WHY[d.why]}.<br>Rôle : ${rn(g.R[d.i])}</p></div></div>`;
+const step=(g,k,v)=>act(g=>{if(k)g.t[k]=v;g.sel=[];g.heal=false;++g.step>=g.steps.length?dawn(g):show('night')});
+const NIGHT={
+ dodo:()=>({t:'La nuit tombe',say:'La nuit tombe sur le village. Tout le monde ferme les yeux et garde le silence.',ok:'Commencer la nuit',go:g=>step(g)}),
+ cupidon:g=>({t:'Cupidon',say:'Cupidon, réveille-toi. Montre-moi les deux personnes qui tomberont amoureuses.',end:'Cupidon, rendors-toi.',grid:alive(g),n:2,ok:'Unir les amoureux',go:()=>act(g=>{g.lov=[...g.sel];g.log.push(['Cupidon',`${nm(g,g.lov)} tombent amoureux.`]);g.sel=[];g.step++;show('night')})}),
+ amour:g=>({t:'Les amoureux',say:'Je touche l\'épaule des deux amoureux. Réveillez-vous, regardez-vous, puis rendormez-vous.',info:`Touche l'épaule de ${nm(g,g.lov)}.`,ok:'Les amoureux dorment',go:()=>step(g)}),
+ voyante:g=>({t:'La voyante',say:'Voyante, réveille-toi. De qui veux-tu connaître le vrai rôle ?',end:'Voyante, rendors-toi.',grid:alive(g).filter(i=>g.R[i]!='voyante'),n:1,ok:'Voir son rôle',
+  go:()=>{const i=g.sel[0];ask(`${g.N[i]} : ${rn(g.R[i])}`,'Montre cet écran à la voyante, en silence.','C\'est vu',()=>step(g,'voyante',i),`<div style="width:170px;margin:auto" class="big1">${ava(g.A[i],0,g.R[i])}</div>`)}}),
+ garde:g=>({t:'Le garde',say:'Garde, réveille-toi. Qui veux-tu protéger cette nuit ?',end:'Garde, rendors-toi.',info2:g.prev!=null&&g.al[g.prev]?`${g.N[g.prev]} était protégé la nuit passée et ne peut pas l'être encore.`:'',grid:alive(g).filter(i=>i!=g.prev),n:1,ok:'Protéger',go:()=>step(g,'garde',g.sel[0])}),
+ loup:g=>({t:'Les loups-garous',say:'Loups-garous, réveillez-vous. Mettez-vous d\'accord en silence sur votre victime.',end:'Loups-garous, rendormez-vous.',info2:who(g,'fille').length?`La petite fille (${nm(g,who(g,'fille'))}) peut entrouvrir les yeux.`:'',grid:alive(g).filter(i=>g.R[i]!=WOLF),n:1,ok:'Attaquer',go:()=>step(g,'loup',g.sel[0]),alt:['Aucune victime cette nuit',()=>step(g,'loup',null)]}),
+ sorciere:g=>{const v=g.t.loup,h=g.pot.heal&&v!=null,k=g.pot.kill;
+  return{t:'La sorcière',say:'Sorcière, réveille-toi. Voici la victime des loups. Veux-tu utiliser une de tes potions ?',end:'Sorcière, rendors-toi.',
+  info2:v!=null?`Montre-lui la victime : ${g.N[v]}.`:'Il n\'y a pas de victime cette nuit.',
+  x:(h?`<button id="heal" aria-pressed="${g.heal}">${g.heal?'✓ ':''}Sauver ${esc(g.N[v])}</button>`:`<p>${g.pot.heal?'':'La potion qui sauve a déjà servi.'}</p>`)+`<p style="font-weight:800">${k?'Empoisonner quelqu\'un ?':'Le poison a déjà servi.'}</p>`,
+  grid:k?alive(g).filter(i=>i!=v&&g.R[i]!='sorciere'):[],n:1,can:true,ok:g.heal||g.sel.length?(g.heal&&g.sel.length?'Utiliser les deux potions':g.heal?'Sauver':'Empoisonner'):'Continuer sans potion',
+  go:()=>act(g=>{g.t.heal=g.heal;g.t.kill=g.sel.length?g.sel[0]:null;g.sel=[];g.heal=false;dawn(g)})}}};
+const VIEW={
+ gate:g=>({t:g.mj?`Passe l'appareil à ${g.mn}`:'Passe l\'appareil au maître du jeu',x:`<div style="width:min(60%,230px);margin:auto" class="big1">${ava(g.ma||{...MODEL,t:3},0)}</div><p>Seul le maître du jeu doit voir la suite. Tous les rôles y sont affichés.</p>`,ok:'Je suis le maître du jeu',go:g=>{wake();act(night)}}),
+ night:g=>{const k=g.steps[g.step],v=NIGHT[k](g),h=ROLE[k]?who(g,k):[];return{...v,info:[h.length?`${h.length>1?'Réveille':'C\'est'} ${nm(g,h)}.`:'',v.info||'',v.info2||''].filter(Boolean).join(' ')}},
+ news:g=>({t:g.nt=='nuit'?'Le jour se lève':g.nt=='tir'?'Le dernier tir':'Le village a tranché',
+  say:g.nt=='nuit'?(g.news.length?`Le village se réveille. ${g.news.length>1?'Des habitants manquent':'Quelqu\'un manque'} à l'appel.`:'Le village se réveille. Cette nuit, tout le monde a survécu !'):g.news.length?'Voici ce que le village découvre.':'Le village n\'élimine personne aujourd\'hui.',
+  x:g.news.map(d=>deadBox(g,d)).join('')+(g.note?`<p>${g.note}</p>`:''),ok:'Continuer',go:()=>act(next)}),
+ hunt:g=>({t:'Le chasseur',say:`${g.N[g.hunt[0]]}, tu étais le chasseur. Qui emportes-tu avec toi ?`,grid:alive(g),n:1,ok:'Tirer',go:()=>act(g=>{const i=g.sel[0];g.hunt.shift();g.news=[];g.note='';g.nt='tir';die(g,i,'tir');g.log.push(['Chasseur',tell(g)+'.']);g.sel=[];show('news')}),alt:['Ne tirer sur personne',()=>act(g=>{g.hunt.shift();next(g)})]}),
+ cap:g=>({t:'Le capitaine',say:g.cap==null?'Le village doit élire son capitaine. Son vote comptera double. Votez à main levée !':`${g.N[g.cap]}, avant de partir, désigne le prochain capitaine.`,grid:alive(g),n:1,ok:'Nommer capitaine',go:()=>act(g=>{g.cap=g.sel[0];g.log.push(['Capitaine',`${g.N[g.cap]} devient capitaine.`]);next(g)})}),
+ day:g=>({t:'Le village discute',say:'Il est temps de débattre. Qui sont les loups-garous ? Quand vous êtes prêts, votez à main levée.',info:`${alive(g).length} personnes en vie.${g.cap!=null&&g.al[g.cap]?` Capitaine : ${g.N[g.cap]}, son vote compte double.`:''}`,
+  x:`<div id="clock" class="box"><div class="big" id="time">${tm()}</div><div class="chips"><button data-s="120">2 min</button><button data-s="180">3 min</button><button data-s="300">5 min</button><button data-s="0">Arrêter</button></div></div><p style="font-weight:800">Qui le village élimine-t-il ?</p>`,
+  grid:alive(g),n:1,ok:'Éliminer',go:()=>act(g=>{const i=g.sel[0];stop();g.news=[];g.note='';g.nt='vote';g.after='night';die(g,i,'vote');g.log.push([`Jour ${g.night}`,tell(g)+'.']);g.sel=[];show('news')}),
+  alt:['Égalité, personne n\'est éliminé',()=>act(g=>{stop();g.after='night';g.log.push([`Jour ${g.night}`,'Le village n\'élimine personne.']);next(g)})]})};
+function mj(){const g=L.g,v=VIEW[L.scr](g),n=v.n||0;
+ $('mh').textContent=L.scr=='gate'?'':L.scr=='night'?`Nuit ${g.night}`:`Jour ${g.night}`;$('mundo').hidden=!g.hist.length;$('mroles').hidden=L.scr=='gate';
+ $('mt').textContent=v.t;$('msay').hidden=!v.say;$('msay').innerHTML=v.say?`<small>À lire à voix haute</small><p>${esc(v.say)}</p>`:'';$('minfo').textContent=v.info||'';$('mx').innerHTML=v.x||'';
+ $('mg').innerHTML=(v.grid||[]).map(i=>`<button data-v="${i}" aria-pressed="${g.sel.includes(i)}">${ava(g.A[i])}<span>${esc(g.N[i])}</span></button>`).join('');
+ $('mend').innerHTML=v.end?`Ensuite, dis : <b>« ${v.end} »</b>`:'';
+ const ok=!n||v.can||g.sel.length==n;$('mok').disabled=!ok;$('mok').textContent=ok?v.ok+(n==1&&!v.can?` ${L.scr=='night'&&g.steps[g.step]=='voyante'?'':': '+g.N[g.sel[0]]}`:''):n>1?`${g.sel.length} sur ${n} choisis`:'Touche un joueur';
+ $('malt').hidden=!v.alt;$('malt').textContent=v.alt?.[0]||''}
+$('mok').onclick=()=>{const g=L.g;VIEW[L.scr](g).go(g)};$('malt').onclick=()=>VIEW[L.scr](L.g).alt[1]();
+$('mg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const g=L.g,i=+b.dataset.v,n=VIEW[L.scr](g).n;
+ if(g.sel.includes(i))g.sel=g.sel.filter(x=>x!=i);else if(g.sel.length<n)g.sel.push(i);else if(n==1)g.sel=[i];else return;mj();$('mg').querySelector(`[data-v="${i}"]`)?.focus({preventScroll:true});save()};
+$('mx').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='heal'){L.g.heal=!L.g.heal;mj();save()}else if(b.dataset.s)timer(+b.dataset.s)};
+$('mundo').onclick=undo;
+const rows=g=>g.N.map((n,i)=>`<div class="tag${g.al[i]?'':' x'}">${ava(g.A[i],0,g.R[i])}<div><b>${esc(n)}</b><small>${[rn(g.R[i]),g.al[i]?'':'éliminé',g.lov.includes(i)?'amoureux':'',g.cap===i?'capitaine':''].filter(Boolean).join(', ')}</small></div></div>`).join('');
+$('mroles').onclick=()=>ask('Les rôles','','Fermer',()=>{},rows(L.g),'Quitter la partie',()=>quit());
+const quit=()=>ask('Quitter la partie ?','La partie en cours sera perdue. Les joueurs et leurs statistiques restent.','Quitter',()=>{stop();L.g=null;show('set')});
+
+/* ---------- minuterie et écran allumé ---------- */
+let end=0,iv=0,lock=null;
+const tm=()=>{if(!end)return'0:00';const s=Math.max(0,Math.ceil((end-Date.now())/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function stop(){clearInterval(iv);end=0;if($('time'))$('time').textContent='0:00'}
+function timer(s){stop();if(!s)return;end=Date.now()+s*1000;const f=()=>{if(!$('time'))return;const z=Date.now()>=end;$('time').textContent=z?'Au vote !':tm();if(z){clearInterval(iv);end=0;try{navigator.vibrate?.([300,150,300])}catch{}}};f();iv=setInterval(f,250)}
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L.g&&Jeu.map[L.scr])wake()});
+
+/* ---------- fin et classement ---------- */
+function fin(){const g=L.g,W=winners(g),T={village:['Le village a gagné !','Tous les loups-garous sont éliminés.'],loups:['Les loups ont gagné !','Le village est tombé entre leurs griffes.'],amour:['L\'amour a gagné !','Les amoureux sont les deux derniers en vie.'],personne:['Personne n\'a gagné','Il ne reste plus âme qui vive au village.']}[g.win];
+ $('et').textContent=T[0];$('es').textContent=T[1];$('win').innerHTML=W.map(i=>`<div>${ava(g.A[i],0,g.R[i])}${esc(g.N[i])}</div>`).join('');$('all').innerHTML=rows(g);
+ $('log').innerHTML=g.log.map(([a,b])=>`<p><b>${esc(a)}</b><br>${esc(b)}</p>`).join('');$('eundo').hidden=!g.hist.length;try{lock?.release?.().catch(()=>{});lock=null}catch{}}
+function stats(){const A=S.roster.filter(p=>p.lg.games||p.lg.mj).sort((a,b)=>b.lg.wins-a.lg.wins||a.lg.games-b.lg.games);$('nostat').hidden=!!A.length;$('zero').hidden=!A.length;
+ $('rank').innerHTML=A.map(p=>{const s=p.lg;return`<li><b>${1+A.filter(x=>x.lg.wins>s.wins).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${pl(s.wins,'victoire')} sur ${pl(s.games,'partie')}</small></div><span class="big">${s.wins}</span><details><summary>Statistiques</summary><dl><dt>Parties gagnées</dt><dd>${s.games?Math.round(s.wins/s.games*100)+' %':'aucune'}</dd><dt>Fois loup-garou</dt><dd>${s.wolf}</dd><dt>Victoires en loup-garou</dt><dd>${s.wwins} sur ${s.wolf}</dd><dt>En vie à la fin</dt><dd>${s.surv} sur ${s.games}</dd><dt>Fois maître du jeu</dt><dd>${s.mj}</dd></dl></details></li>`}).join('')}
+$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');
+$('zero').onclick=()=>ask('Effacer les statistiques ?','Les victoires au loup-garou de tous les joueurs seront effacées. Celles de l\'imposteur restent.','Effacer',()=>{for(const p of S.roster)for(const k of LG)p.lg[k]=0;show('stat')});
+$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>{L.g=null;show('set')};$('eundo').onclick=undo;
+
+/* ---------- branchement ---------- */
+Object.assign(Jeu,{st:L,opts,quit,star:'loup',last:'Passer au maître du jeu',maxi:96,marge:18,after:()=>show('gate'),pick(){},
+ save(){localStorage.setItem(LK,JSON.stringify(L))},map:{gate:'mj',night:'mj',news:'mj',hunt:'mj',cap:'mj',day:'mj'},
+ palette:[['#3d3260',1],['#93a4bd',0],['#5c1c22',1],['#bfae8a',0],['#1d4a45',1],['#a792c4',0],['#4d3727',1],['#8fae9f',0],['#28456f',1],['#cf9a8b',0]],
+ cover:'<svg id="hidemask" viewBox="0 0 120 120" style="width:min(48%,170px)"><circle cx="60" cy="60" r="57" fill="#f1e8d0" stroke="#141414" stroke-width="3"/><g fill="#d9cda9"><circle cx="26" cy="42" r="6"/><circle cx="96" cy="82" r="8"/><circle cx="88" cy="24" r="4"/></g><g fill="#141414"><path d="M60 58c12 0 25 14 25 25 0 9-9 12-15 9-7-3-13-3-20 0-6 3-15 0-15-9 0-11 13-25 25-25Z"/><ellipse cx="32" cy="58" rx="7" ry="10" transform="rotate(-24 32 58)"/><ellipse cx="49" cy="42" rx="7.500" ry="11.500" transform="rotate(-8 49 42)"/><ellipse cx="71" cy="42" rx="7.500" ry="11.500" transform="rotate(8 71 42)"/><ellipse cx="88" cy="58" rx="7" ry="10" transform="rotate(24 88 58)"/><path d="M27 48l3-10 4 9ZM45 30l4-11 5 11ZM66 30l5-11 4 11ZM86 47l4-9 3 10Z"/></g></svg>',
+ card(g){const r=g.R[g.i];return`<span id="cos">${ava(g.A[g.i],0,r)}</span><span id="lab">Ton rôle</span>${word(rn(r))}<span id="desc">${ROLE[r][1]}</span>`},
+ render(scr){if(Jeu.map[scr])mj();if(scr=='end')fin();if(scr=='stat')stats()}});
+show(L.scr=='stat'?'stat':L.g&&!['set','av'].includes(L.scr)?L.scr:'set');
+}
+</script>
+</body>
+</html>

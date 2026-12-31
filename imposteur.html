@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trouvez les imposteurs</title>
+<meta name="description" content="Jeu de l'imposteur en français, gratuit, à jouer en groupe sur un seul appareil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Trouvez les imposteurs">
+<meta property="og:description" content="Un mot secret, des imposteurs, un seul appareil. Qui bluffe ?">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cinq personnages dessinés, dont un porte un masque">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Imposteurs">
+<meta name="theme-color" content="#ffd02e">
+<link rel="stylesheet" href="commun.css">
+</head>
+<body>
+
+<main id="s-set">
+  <header id="top"><a id="home" href="./">Tous les jeux</a><h1>Trouvez les imposteurs</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div class="cols">
+    <section id="tablebox"></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>Combien d'imposteurs ?</h2><div id="step"><button class="sq" id="less" aria-label="Un imposteur de moins">−</button><span class="big" id="nimp" aria-live="polite">1</span><button class="sq" id="more" aria-label="Un imposteur de plus">+</button></div><p class="note" id="maxi"></p></section>
+      <section><h2>Les catégories</h2><p class="note" id="nw"></p><div id="cats" class="chips"></div><button id="all">Tout sélectionner</button>
+        <details><summary>Ajouter mes propres mots</summary><p class="note" style="margin-bottom:8px">Un mot par ligne, suivi de son indice. Exemple : violon : épaule</p><textarea id="own" rows="5" aria-label="Mes mots et leurs indices" placeholder="mot : indice"></textarea></details></section>
+    </div>
+  </div></div>
+  <div id="how"><div><h2>Comment jouer</h2><ol><li>Chacun regarde sa carte en secret. Les joueurs voient le mot, les imposteurs voient un indice.</li><li>À tour de rôle, chacun dit un seul mot en lien avec le mot secret, sans être trop évident.</li><li>Après un ou deux tours, on discute, puis chacun vote en secret sur l'appareil.</li><li>Un imposteur est démasqué si plus de la moitié des autres ont voté pour lui. Il a alors une dernière chance : deviner le mot.</li></ol></div>
+  <div><h2>Les points</h2><ul><li>Joueur : 1 point par imposteur trouvé avec son vote.</li><li>Joueur : 1 point de plus si tous les imposteurs sont démasqués.</li><li>Imposteur : 3 points s'il n'est pas démasqué.</li><li>Imposteur démasqué : 2 points s'il devine le mot.</li></ul></div></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Distribuer les rôles</button></div></div>
+</main>
+
+<main id="s-go" class="play mid" hidden>
+  <div class="scene"><div id="gav"></div><p>Le hasard a choisi. La partie commence avec</p><h1 id="gname"></h1><p id="gn"></p></div>
+  <div class="btns"><button class="go" id="tovote">Passer au vote</button><button id="forgot">Revoir ma carte</button><button id="rev">Révéler sans voter</button></div>
+</main>
+<main id="s-vote" class="play" hidden>
+  <div class="head"><span id="vc"></span><button id="vquit">Quitter</button></div>
+  <div class="who"><div id="vav"></div><div><p>Vote secret de</p><h1 id="vname"></h1></div></div>
+  <p id="vq" style="font-weight:800"></p>
+  <div class="vg" id="vg"></div>
+  <div class="s2"><button class="go" id="vok" disabled></button></div>
+</main>
+
+<main id="s-ver" class="play" hidden>
+  <h1 id="vt" style="font-size:clamp(28px,8vw,40px);text-align:center"></h1><p id="vs" style="text-align:center"></p>
+  <div id="il"></div><div style="flex:1"></div>
+  <button class="go" id="topts">Voir le mot et les points</button>
+</main>
+<main id="s-end" class="play" hidden>
+  <div class="box" id="sol"><p>Le mot secret était</p><p class="big" id="ew"></p><p id="eh"></p><p id="ei" style="font-weight:800"></p></div>
+  <div class="box" id="ptsbox"><h2 style="margin-bottom:6px">Pointage de la soirée</h2><ol class="rk" id="pts"></ol><details id="whod"><summary>Qui a voté pour qui ?</summary><div id="who"></div></details></div>
+  <div style="flex:1"></div>
+  <div class="btns"><button class="go" id="again">Nouvelle manche</button><button id="edit">Modifier la partie</button></div>
+</main>
+<main id="s-stat" class="play" hidden>
+  <div class="head"><h1 style="font-size:30px">Classement</h1><button id="sback">Retour</button></div>
+  <div class="chips"><button id="t0">Cette soirée</button><button id="t1">Depuis toujours</button></div>
+  <div class="box"><p id="nostat">Aucun point pour l'instant. Joue une manche avec un vote pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
+  <button id="zero"></button>
+  <div id="backup"></div>
+</main>
+
+<script src="commun.js"></script>
+<script src="mots.js"></script>
+<script>
+monte();
+{
+const DB={};for(const k in RAW)DB[k]=RAW[k].split(';').map(x=>x.split('|'));
+const MINE='Mes mots';
+const own=()=>S.own.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[:|;]\s*(.+)$/);return m&&m[1]?[m[1],m[2]]:[l.replace(/\s*[:|;]\s*$/,''),'Aucun indice']}).filter(x=>x[0]);
+const max=()=>Math.max(1,Math.floor(S.table.length/2));
+const list=()=>[...Object.keys(DB),...(own().length?[MINE]:[])];
+
+function opts(){
+ S.imp=Math.min(Math.max(1,S.imp),max());$('nimp').textContent=S.imp;$('less').disabled=S.imp<=1;$('more').disabled=S.imp>=max();
+ $('maxi').textContent=`Maximum ${max()} pour ${S.table.length} joueurs.`;
+ const C=list();S.cats=S.cats.filter(c=>C.includes(c));
+ $('nw').textContent=`${pl(S.cats.length,'catégorie')}, ${pl(S.cats.reduce((n,c)=>n+(c==MINE?own():DB[c]).length,0),'mot')} en jeu.`;
+ $('cats').innerHTML=C.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join('');
+ $('all').textContent=S.cats.length==C.length?'Tout désélectionner':'Tout sélectionner';
+ $('msg').hidden=!!S.cats.length;$('msg').textContent='Choisis au moins une catégorie.';$('start').disabled=!S.cats.length}
+
+
+/* ---------- manche ---------- */
+function deal(){
+ const pool=S.cats.flatMap(c=>(c==MINE?own():DB[c]).map(x=>[...x,c]));
+ let left=pool.filter(x=>!S.used.includes(x[0]));
+ if(!left.length){const set=new Set(pool.map(x=>x[0]));S.used=S.used.filter(u=>!set.has(u));left=pool}
+ const [w,h,c]=left[rnd(left.length)];S.used.push(w);
+ const seen={},N=S.table.map((id,i)=>{const n=label(P(id),i),k=n.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${n} (${seen[k]})`:n});
+ const o=N.map((_,i)=>i);for(let i=o.length-1;i;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}
+ S.g={ids:[...S.table],N,A:S.table.map(id=>({...P(id).av})),w,h,c,imps:o.slice(0,S.imp).sort((a,b)=>a-b),first:rnd(N.length),i:0,seen:false,again:false,v:0,sel:[],V:[],gue:{},R:null};show('pass')}
+const cnt=(g,j)=>g.V.filter(a=>a.includes(j)).length,caught=(g,j)=>cnt(g,j)*2>g.N.length-1;
+function score(){
+ const g=S.g;if(g.R)return;const all=g.imps.every(j=>caught(g,j));
+ g.R=g.N.map((_,i)=>{const im=g.imps.includes(i),good=im?0:g.V[i].filter(j=>g.imps.includes(j)).length,c=im&&caught(g,i);
+  return im?{p:c?(g.gue[i]?2:0):3,t:c?(g.gue[i]?'Démasqué, mais a deviné le mot':'Imposteur démasqué'):'Imposteur jamais démasqué'}
+   :{p:good+(all?1:0),good,t:(good?`${pl(good,'imposteur')} ${good>1?'trouvés':'trouvé'}`:'Aucun imposteur trouvé')+(all?', tous démasqués':'')}});
+ g.ids.forEach((id,i)=>{const p=P(id);if(!p)return;const s=p.st,r=g.R[i],im=g.imps.includes(i);s.games++;s.pts+=r.p;S.ses[id]=(S.ses[id]||0)+r.p;
+  if(im){s.imp++;if(!caught(g,i))s.esc++;else if(g.gue[i])s.gue++}else{s.good+=r.good;s.votes+=g.V[i].length;if(all)s.team++;s.wrong+=cnt(g,i)}})}
+
+
+function vote(){const g=S.g,n=g.imps.length;$('vc').textContent=`Vote ${g.v+1} sur ${g.N.length}`;$('vav').innerHTML=ava(g.A[g.v]);$('vname').textContent=g.N[g.v];
+ $('vq').textContent=n>1?`Choisis ${n} suspects. Les autres ne regardent pas.`:'Qui est l\'imposteur ? Les autres ne regardent pas.';
+ $('vg').innerHTML=g.N.map((x,j)=>j==g.v?'':`<button data-v="${j}" aria-pressed="${g.sel.includes(j)}">${ava(g.A[j])}<span>${esc(x)}</span></button>`).join('');
+ $('vok').disabled=g.sel.length!=n;$('vok').textContent=g.sel.length==n?(g.v==g.N.length-1?'Voter et voir le résultat':'Voter et passer au suivant'):n>1?`${g.sel.length} sur ${n} choisis`:'Choisis un suspect'}
+$('vg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const g=S.g,j=+b.dataset.v,n=g.imps.length;
+ if(g.sel.includes(j))g.sel=g.sel.filter(x=>x!=j);else if(g.sel.length<n)g.sel.push(j);else if(n==1)g.sel=[j];else return;vote();$('vg').querySelector(`[data-v="${j}"]`).focus({preventScroll:true});save()};
+$('vok').onclick=()=>{const g=S.g;if(g.sel.length!=g.imps.length)return;g.V[g.v]=g.sel;g.sel=[];if(++g.v>=g.N.length)show('ver');else show('vote')};
+function verdict(){const g=S.g,c=g.imps.filter(j=>caught(g,j));
+ $('vt').textContent=g.imps.length>1?'Les imposteurs étaient':"L'imposteur était";
+ $('vs').textContent=c.length?'Dernière chance : un imposteur démasqué dit à voix haute le mot qu\'il croit être le bon. Les joueurs jugent.':g.imps.length>1?'Aucun n\'a été démasqué !':'Il n\'a pas été démasqué !';
+ $('il').innerHTML=g.imps.map(j=>{const k=cnt(g,j),q=caught(g,j);return`<div class="box">${ava(g.A[j],1)}<div><h2>${esc(g.N[j])}</h2><p>${pl(k,'vote')} sur ${g.N.length-1}. <b>${q?'Démasqué':'Pas démasqué'}</b></p></div>${q?`<div class="btns"><button data-g="${j}" data-r="1" aria-pressed="${g.gue[j]===true}">Mot deviné</button><button data-g="${j}" data-r="0" aria-pressed="${g.gue[j]===false}">Raté</button></div>`:''}</div>`}).join('');
+ $('topts').disabled=c.some(j=>g.gue[j]===undefined)}
+$('il').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.g.gue[b.dataset.g]=b.dataset.r=='1';verdict();save()}};
+$('topts').onclick=()=>{score();show('end')};
+
+
+/* ---------- classement ---------- */
+function stats(){const life=S.tab;$('t0').setAttribute('aria-pressed',!life);$('t1').setAttribute('aria-pressed',!!life);
+ const v=p=>life?p.st.pts:S.ses[p.id]||0,A=S.roster.filter(p=>life?p.st.games:p.id in S.ses).sort((a,b)=>v(b)-v(a)||a.st.games-b.st.games);
+ $('nostat').hidden=!!A.length;$('zero').hidden=!A.length;$('zero').textContent=life?'Effacer toutes les statistiques':'Recommencer la soirée à zéro';
+ $('rank').innerHTML=A.map(p=>{const s=p.st,q=s.games-s.imp,pc=(a,b)=>b?`${Math.round(a/b*100)} %`:'aucun';
+  return`<li><b>${1+A.filter(x=>v(x)>v(p)).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${life?`${pl(s.games,'manche')}, ${(s.pts/s.games).toFixed(1).replace('.',',')} pt par manche`:'Pointage de la soirée'}</small></div><span class="big">${v(p)}</span>${life?`<details><summary>Statistiques</summary><dl><dt>Votes justes</dt><dd>${pc(s.good,s.votes)}</dd><dt>Manches où tous ont été démasqués</dt><dd>${s.team} sur ${q}</dd><dt>Votes reçus en étant innocent</dt><dd>${s.wrong}</dd><dt>Fois imposteur</dt><dd>${s.imp}</dd><dt>Jamais démasqué</dt><dd>${s.esc} sur ${s.imp}</dd><dt>Démasqué, mot deviné</dt><dd>${s.gue}</dd></dl></details>`:''}</li>`}).join('')}
+$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');$('t0').onclick=()=>{S.tab=0;stats();save()};$('t1').onclick=()=>{S.tab=1;stats();save()};
+$('zero').onclick=()=>S.tab?ask('Effacer les statistiques ?','Les points et les statistiques de tous les joueurs seront effacés. Les personnages restent.','Effacer',()=>{for(const p of S.roster)for(const k of ST)p.st[k]=0;S.ses={};show('stat')})
+ :ask('Recommencer la soirée ?','Le pointage de la soirée revient à zéro. Les statistiques depuis toujours restent.','Recommencer',()=>{S.ses={};show('stat')});
+
+/* ---------- boutons ---------- */
+$('less').onclick=()=>{S.imp--;opts();save()};$('more').onclick=()=>{S.imp++;opts();save()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!=c):[...S.cats,c];opts();save()};
+$('all').onclick=()=>{S.cats=S.cats.length==list().length?[]:list();opts();save()};
+$('own').oninput=e=>{const had=own().length;S.own=e.target.value;if(!had&&own().length)S.cats.push(MINE);opts();save()};
+$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
+const quit=()=>ask('Quitter la manche ?','La manche en cours sera perdue. Les joueurs et leurs points restent.','Quitter',()=>{S.g=null;show('set')});$('vquit').onclick=quit;
+$('tovote').onclick=()=>show('vote');
+$('rev').onclick=()=>ask('Révéler sans voter ?','Le mot et les imposteurs vont apparaître. Personne ne gagne de points.','Révéler',()=>show('end'));
+$('forgot').onclick=()=>ask('Qui veut revoir sa carte ?','Les autres regardent ailleurs.','',null,S.g.N.map((n,i)=>`<button data-p="${i}">${esc(n)}</button>`).join(''));
+
+
+/* ---------- branchement ---------- */
+Object.assign(Jeu,{st:S,opts,quit,last:'Commencer la partie',after:()=>show('go'),
+cover:'<svg id="hidemask" viewBox="0 -2 120 60"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414" stroke="currentColor" stroke-width="2.500"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>',
+pick(p){Object.assign(S.g,{i:+p,seen:false,again:true});show('pass')},
+card(g){const im=g.imps.includes(g.i);return`<span id="role">Tu es ${im?'imposteur':'joueur'}</span><span id="lab">${im?'Ton indice':'Le mot secret'}</span>`+word(im?g.h:g.w)},
+render(scr){const g=S.g;
+ if(scr=='set')$('own').value=S.own;
+ if(scr=='go'){$('gav').innerHTML=ava(g.A[g.first]);$('gname').textContent=g.N[g.first];const n=g.imps.length;$('gn').textContent=n>1?`${n} imposteurs se cachent parmi vous.`:'Un imposteur se cache parmi vous.'}
+ if(scr=='vote')vote();
+ if(scr=='ver')verdict();
+ if(scr=='end'){$('ew').textContent=g.w;$('eh').textContent=`Indice : ${g.h}. Catégorie : ${g.c}.`;$('ei').textContent=(g.imps.length>1?'Les imposteurs : ':"L'imposteur : ")+and(g.imps.map(i=>g.N[i]));
+  $('ptsbox').hidden=!g.R;$('whod').open=false;if(g.R){const T=i=>S.ses[g.ids[i]]||0;
+  $('pts').innerHTML=g.N.map((_,i)=>i).sort((a,b)=>T(b)-T(a)||g.R[b].p-g.R[a].p).map(i=>`<li><b>${1+g.N.filter((_,j)=>T(j)>T(i)).length}</b>${ava(g.A[i],g.imps.includes(i))}<div><b>${esc(g.N[i])}</b><small>${g.R[i].t} : +${g.R[i].p}</small></div><span class="big">${T(i)}</span></li>`).join('');
+  $('who').innerHTML=g.V.map((a,i)=>`<div><b>${esc(g.N[i])}</b> : ${esc(and(a.map(j=>g.N[j])))}</div>`).join('')}}
+ if(scr=='stat')stats();
+}});
+show(S.scr=='stat'?'stat':S.g&&!['set','av'].includes(S.scr)?S.scr:'set');
+}
+</script>
+</body>
+</html>

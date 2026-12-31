@@ -1,17 +1,19 @@
-# Trouvez les imposteurs
+# Soirée jeux
 
-Jeu de groupe en français, à jouer sur un seul appareil. Les joueurs reçoivent un mot secret, les imposteurs reçoivent seulement un indice.
+Jeux de groupe en français, à jouer sur un seul appareil : https://tomtommusic.github.io/imposteur/
 
-## Fichiers
-- `index.html` : tout le jeu (mise en page, avatars, vote, points, statistiques).
-- `mots.js` : les mots par catégorie, au format `mot|indice`.
-- `sw.js` : fonctionnement hors ligne.
-- `manifest.webmanifest` et `icon-*.png` : installation sur l'écran d'accueil.
+## Pages
+- `index.html` : l'accueil, avec le choix du jeu.
+- `imposteur.html` : Trouvez les imposteurs. Les mots sont dans `mots.js`, au format `mot|indice`.
+- `loup-garou.html` : Le loup-garou, avec maître du jeu.
 
-Aucune étape de construction : ouvrir `index.html` suffit.
+## Partagé par les jeux
+- `commun.js` : avatars, joueurs, groupes, éditeur, sauvegarde, cartes secrètes. Chaque jeu se branche avec l'objet `Jeu`.
+- `commun.css` : le style. Chaque jeu change ses couleurs avec les variables CSS.
+- `sw.js` : fonctionnement hors ligne. Changer le numéro de version après une modification, et y ajouter tout nouveau fichier.
 
-Les polices Bowlby One et Figtree sont sous licence SIL Open Font License.
+Les joueurs, les groupes et les statistiques sont gardés dans le navigateur (`localStorage`, clé `imposteurs-v2`). La partie de loup-garou en cours est dans `loup-garou-v1`.
 
-Les joueurs et leurs statistiques sont gardés dans le navigateur (`localStorage`, clé `imposteurs-v2`).
+La branche `v1-imposteur-seul` est un point de sauvegarde d'avant l'ajout du loup-garou.
 
-Après une modification, changer le numéro de version du cache dans `sw.js`.
+Polices Bowlby One, Figtree et Grenze Gotisch : licence SIL Open Font License.
