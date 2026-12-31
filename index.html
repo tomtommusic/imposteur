@@ -68,7 +68,8 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <main id="s-set">
   <header id="top"><h1>Trouvez les imposteurs</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
   <div id="set"><div class="cols">
-    <section><h2>Autour de la table</h2><p class="note">Dans l'ordre où l'appareil va circuler. Touche un personnage pour le modifier.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Nouveau joueur</button>
+    <section><h2>Les groupes</h2><p class="note" id="gnote"></p><div id="groups" class="chips"></div><button id="gsave">Enregistrer les changements</button><button id="gnew">Sauvegarder ce groupe</button><div id="gact" class="row"><button id="gren" style="flex:1">Renommer</button><button id="gdel" style="flex:1">Supprimer</button></div>
+      <h2 style="margin-top:18px">Autour de la table</h2><p class="note">Dans l'ordre où l'appareil va circuler. Touche un personnage pour le modifier.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Nouveau joueur</button>
       <div id="savedbox"><p style="font-weight:800;margin:8px 0">Joueurs sauvegardés</p><div id="saved" class="chips"></div></div></section>
     <div style="display:grid;gap:34px;align-content:start">
       <section><h2>Combien d'imposteurs ?</h2><div id="step"><button class="sq" id="less" aria-label="Un imposteur de moins">−</button><span class="big" id="nimp" aria-live="polite">1</span><button class="sq" id="more" aria-label="Un imposteur de plus">+</button></div><p class="note" id="maxi"></p></section>
@@ -163,7 +164,7 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 dialog{border:4px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);width:min(420px,calc(100% - 32px));padding:20px}
 dialog::backdrop{background:#141414b3}
 dialog p{margin:8px 0 16px}
-#dl{display:grid;gap:8px;margin-bottom:10px;max-height:50vh;overflow:auto;padding:2px}
+#dl:not([hidden]){margin-top:14px}#dl{display:grid;gap:8px;margin-bottom:10px;max-height:50vh;overflow:auto;padding:2px}
 </style>
 <main id="s-ver" class="play" hidden>
   <h1 id="vt" style="font-size:clamp(28px,8vw,40px);text-align:center"></h1><p id="vs" style="text-align:center"></p>
@@ -251,7 +252,7 @@ const clean=p=>{const v={},st={};for(const[k,,l]of PARTS){const n=Math.floor(+p?
  return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st}};
 const uid=()=>'p'+rnd(2**31).toString(36)+rnd(2**31).toString(36);
 const mk=(name='')=>{const av=rav();if(av.a==3||av.a==4)av.a=0;return clean({name,av})};
-let S={roster:[],table:[],ses:{},imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null,tab:0},editId=null;
+let S={roster:[],table:[],ses:{},imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null,tab:0,groups:[],grp:null},editId=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const P=id=>S.roster.find(p=>p.id==id);
 const label=(p,i)=>p.name.trim()||(i>=0?'Joueur '+(i+1):'Sans nom');
@@ -261,7 +262,16 @@ const max=()=>Math.max(1,Math.floor(S.table.length/2));
 const list=()=>[...Object.keys(DB),...(own().length?[MINE]:[])];
 const addP=(name='')=>{const p=mk(name);S.roster.push(p);S.table.push(p.id);return p};
 
-function names(){
+const G=()=>S.groups.find(x=>x.id==S.grp),same=(a,b)=>a.length==b.length&&a.every((x,i)=>x==b[i]);
+const cleanG=x=>({id:/^g[a-z0-9]{4,20}$/.test(x?.id)?x.id:'g'+uid(),name:String(x?.name??'').trim().slice(0,30)||'Groupe',ids:[...new Set(Array.isArray(x?.ids)?x.ids:[])].filter(P).slice(0,30)});
+// Un joueur sans nom, hors de la table et de tout groupe, n'est pas conservé.
+const prune=()=>{S.roster=S.roster.filter(p=>p.name.trim()||S.table.includes(p.id)||S.groups.some(x=>x.ids.includes(p.id)));for(const k in S.ses)if(!P(k))delete S.ses[k]};
+function groups(){
+ const a=G(),mod=a&&!same(a.ids,S.table);$('groups').hidden=!S.groups.length;
+ $('groups').innerHTML=S.groups.map(x=>`<button data-gr="${x.id}" aria-pressed="${x.id==S.grp}">${esc(x.name)} (${x.ids.length})</button>`).join('');
+ $('gnote').textContent=!S.groups.length?'Sauvegarde ta tablée sous un nom, comme Famille ou Amis, pour la retrouver en un toucher.':!a?'Touche un groupe pour l\'installer autour de la table.':mod?`La table a changé depuis la sauvegarde de « ${a.name} ».`:`« ${a.name} » est autour de la table.`;
+ $('gsave').hidden=!mod;$('gact').hidden=!a;$('gnew').textContent=a?'Sauvegarder comme nouveau groupe':'Sauvegarder ce groupe'}
+function names(){groups();
  $('names').innerHTML=S.table.map((id,i)=>{const p=P(id),n=esc(label(p,i));return`<div class="row"><button class="face" data-e="${id}" aria-label="Modifier le personnage de ${n}">${ava(p.av)}</button><input id="n${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(p.name)}"><button class="sq" data-x="${i}" aria-label="Retirer ${n} de la table" ${S.table.length<4?'disabled':''}>×</button></div>`}).join('');
  $('add').disabled=S.table.length>=30;
  const rest=S.roster.filter(p=>!S.table.includes(p.id));$('savedbox').hidden=!rest.length;
@@ -285,7 +295,7 @@ $('avr').onclick=()=>{P(editId).av=rav();editor()};
 $('avn').oninput=e=>{P(editId).name=e.target.value;save()};$('avn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 $('avok').onclick=()=>show('set');
 $('avdel').onclick=()=>{if(S.table.includes(editId)&&S.table.length<4)return ask('Il faut au moins 3 joueurs','Ajoute un autre joueur à la table avant de supprimer celui-ci.','',null);
- ask('Supprimer ce joueur ?','Son personnage, ses points et ses statistiques seront effacés pour de bon.','Supprimer',()=>{S.roster=S.roster.filter(p=>p.id!=editId);S.table=S.table.filter(x=>x!=editId);delete S.ses[editId];S.g=null;show('set')})};
+ ask('Supprimer ce joueur ?','Son personnage, ses points et ses statistiques seront effacés pour de bon.','Supprimer',()=>{S.roster=S.roster.filter(p=>p.id!=editId);S.table=S.table.filter(x=>x!=editId);for(const x of S.groups)x.ids=x.ids.filter(y=>y!=editId);S.groups=S.groups.filter(x=>x.ids.length);delete S.ses[editId];S.g=null;show('set')})};
 
 /* ---------- manche ---------- */
 function deal(){
@@ -347,10 +357,10 @@ function stats(){const life=S.tab;$('t0').setAttribute('aria-pressed',!life);$('
 $('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');$('t0').onclick=()=>{S.tab=0;stats();save()};$('t1').onclick=()=>{S.tab=1;stats();save()};
 $('zero').onclick=()=>S.tab?ask('Effacer les statistiques ?','Les points et les statistiques de tous les joueurs seront effacés. Les personnages restent.','Effacer',()=>{for(const p of S.roster)for(const k of ST)p.st[k]=0;S.ses={};show('stat')})
  :ask('Recommencer la soirée ?','Le pointage de la soirée revient à zéro. Les statistiques depuis toujours restent.','Recommencer',()=>{S.ses={};show('stat')});
-$('bcopy').onclick=async()=>{const t=JSON.stringify({imposteurs:2,roster:S.roster,own:S.own});$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bmsg').textContent='Copié. Colle ce texte dans tes notes.'}catch{$('bk').focus();$('bk').select();$('bmsg').textContent='Sélectionne le texte ci-dessus et copie-le.'}};
+$('bcopy').onclick=async()=>{const t=JSON.stringify({imposteurs:2,roster:S.roster,groups:S.groups,own:S.own});$('bk').value=t;try{await navigator.clipboard.writeText(t);$('bmsg').textContent='Copié. Colle ce texte dans tes notes.'}catch{$('bk').focus();$('bk').select();$('bmsg').textContent='Sélectionne le texte ci-dessus et copie-le.'}};
 $('brest').onclick=()=>{let d;try{d=JSON.parse($('bk').value)}catch{}if(!Array.isArray(d?.roster)||!d.roster.length)return void($('bmsg').textContent='Ce texte n\'est pas une sauvegarde valide.');
  const R=[...new Map(d.roster.slice(0,300).map(clean).map(p=>[p.id,p])).values()];
- ask('Restaurer cette sauvegarde ?',`${pl(R.length,'joueur')} dans la sauvegarde. Les joueurs qui portent le même identifiant seront remplacés, les autres restent.`,'Restaurer',()=>{for(const p of R){const i=S.roster.findIndex(x=>x.id==p.id);i<0?S.roster.push(p):S.roster[i]=p}if(S.table.every(id=>!P(id).name.trim()&&!P(id).st.games)&&R.length>2){const T=S.table;S.table=R.slice(0,30).map(p=>p.id);S.roster=S.roster.filter(p=>!T.includes(p.id)||S.table.includes(p.id))}if(typeof d.own=='string'&&d.own&&!S.own)S.own=d.own;$('bmsg').textContent='Sauvegarde restaurée.';show('stat')})};
+ ask('Restaurer cette sauvegarde ?',`${pl(R.length,'joueur')} dans la sauvegarde. Les joueurs qui portent le même identifiant seront remplacés, les autres restent.`,'Restaurer',()=>{for(const p of R){const i=S.roster.findIndex(x=>x.id==p.id);i<0?S.roster.push(p):S.roster[i]=p}if(S.table.every(id=>!P(id).name.trim()&&!P(id).st.games)&&R.length>2){const T=S.table;S.table=R.slice(0,30).map(p=>p.id);S.roster=S.roster.filter(p=>!T.includes(p.id)||S.table.includes(p.id))}for(const x of(Array.isArray(d.groups)?d.groups:[]).slice(0,100).map(cleanG).filter(x=>x.ids.length)){const i=S.groups.findIndex(y=>y.id==x.id);i<0?S.groups.push(x):S.groups[i]=x}if(typeof d.own=='string'&&d.own&&!S.own)S.own=d.own;$('bmsg').textContent='Sauvegarde restaurée.';show('stat')})};
 
 /* ---------- carte secrète : visible seulement pendant l'appui ---------- */
 const card=$('card'),COVER='<svg id="hidemask" viewBox="0 0 120 56"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>';
@@ -373,14 +383,20 @@ addEventListener('blur',()=>held&&hide());document.addEventListener('visibilityc
 
 /* ---------- boutons ---------- */
 let yes=null;
-function ask(t,p,y,fn,items=''){$('dt').textContent=t;$('dp').textContent=p;$('dl').innerHTML=items;$('dl').hidden=!items;$('dy').hidden=!y;$('dy').textContent=y;$('dn').textContent=y||items?'Annuler':'D\'accord';yes=fn;$('dlg').showModal()}
+function ask(t,p,y,fn,items=''){$('dt').textContent=t;$('dp').textContent=p;$('dp').hidden=!p;$('dl').innerHTML=items;$('dl').hidden=!items;$('dy').hidden=!y;$('dy').textContent=y;$('dn').textContent=y||items?'Annuler':'D\'accord';yes=fn;$('dlg').showModal()}
 $('dy').onclick=()=>{$('dlg').close();yes()};$('dn').onclick=()=>$('dlg').close();
 $('dl').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('dlg').close();Object.assign(S.g,{i:+b.dataset.p,seen:false,again:true});show('pass')}};
 $('names').oninput=e=>{P(S.table[+e.target.id.slice(1)]).name=e.target.value;save()};
 $('names').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('n'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
 $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){editId=b.dataset.e;return show('av')}
- const id=S.table.splice(+b.dataset.x,1)[0];if(!P(id).name.trim()){S.roster=S.roster.filter(p=>p.id!=id);delete S.ses[id]}names();opts();save()};
+ S.table.splice(+b.dataset.x,1);prune();names();opts();save()};
 $('saved').onclick=e=>{const b=e.target.closest('[data-p]');if(b&&S.table.length<30){S.table.push(b.dataset.p);names();opts();save()}};
+const askName=(t,y,v,fn)=>{ask(t,'',y,()=>fn($('gin').value.trim().slice(0,30)||v||'Groupe '+(S.groups.length+1)),`<input id="gin" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nom du groupe" placeholder="Nom du groupe" value="${esc(v)}">`);$('gin').focus();$('gin').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('dy').click()}}};
+$('groups').onclick=e=>{const b=e.target.closest('[data-gr]');if(!b)return;S.grp=b.dataset.gr;S.table=[...G().ids];while(S.table.length<3)addP();prune();names();opts();save()};
+$('gnew').onclick=()=>askName('Nommer le groupe','Sauvegarder','',n=>{const x={id:'g'+uid(),name:n,ids:[...S.table]};S.groups.push(x);S.grp=x.id;groups();save()});
+$('gren').onclick=()=>askName('Renommer le groupe','Renommer',G().name,n=>{G().name=n;groups();save()});
+$('gsave').onclick=()=>{G().ids=[...S.table];prune();names();save()};
+$('gdel').onclick=()=>ask(`Supprimer « ${G().name} » ?`,'Seul le groupe sera supprimé. Les joueurs et leurs points restent.','Supprimer',()=>{S.groups=S.groups.filter(x=>x.id!=S.grp);S.grp=null;prune();names();save()});
 $('add').onclick=()=>{addP();names();opts();save();$('n'+(S.table.length-1)).focus()};
 $('less').onclick=()=>{S.imp--;opts();save()};$('more').onclick=()=>{S.imp++;opts();save()};
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!=c):[...S.cats,c];opts();save()};
@@ -395,7 +411,7 @@ $('forgot').onclick=()=>ask('Qui veut revoir sa carte ?','Les autres regardent a
 
 /* ---------- démarrage ---------- */
 {let s=null,o=null;try{s=JSON.parse(localStorage.getItem(KEY));o=JSON.parse(localStorage.getItem(OLD))}catch{}
- if(s&&Array.isArray(s.roster)){S={...S,...s};S.roster=S.roster.map(clean);S.table=S.table.filter(P)}
+ if(s&&Array.isArray(s.roster)){S={...S,...s};S.roster=S.roster.map(clean);S.table=S.table.filter(P);S.groups=(Array.isArray(S.groups)?S.groups:[]).map(cleanG).filter(x=>x.ids.length);if(!G())S.grp=null}
  else if(o&&Array.isArray(o.names)){for(const n of o.names)addP(String(n).trim());S.imp=o.imp||1;S.own=o.own||'';S.cats=[...(o.cats||S.cats)].map(c=>c=='Sports et loisirs'?'Sports':c)}
  for(const n=S.roster.length?3:4;S.table.length<n;)addP();
  show(S.scr=='stat'?'stat':S.g&&!['set','av'].includes(S.scr)?S.scr:'set')}
