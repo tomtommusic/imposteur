@@ -44,6 +44,11 @@
 #s-tour .big{font-family:Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em}
 #two{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}#two button{min-height:70px;font-size:20px}
 #card.on #pad{height:clamp(50px,11vh,110px)}
+#s-relais{max-width:none;background:var(--m,none) 0 0/var(--z,auto) var(--c,#1743c9);color:var(--f,#fff);text-align:center}#s-relais>*{width:100%;max-width:528px;margin-inline:auto}
+#s-relais button{color:#141414;border-color:#141414}#s-relais .go{background:#fff}
+#rp{font-weight:800;font-size:24px}#rnom{font-size:clamp(50px,17vw,92px);max-width:100%;overflow-wrap:anywhere}#rt{font-weight:800;font-size:19px}
+#rav{width:min(64vw,34vh,280px);aspect-ratio:1;border-radius:50%;background:#fff;border:5px solid #141414;overflow:hidden;display:grid;place-items:end center;animation:pop .35s ease-out}#rav svg{width:80%}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg)}to{transform:none}}
 .wl{display:grid;gap:8px}.wl button{display:flex;justify-content:space-between;gap:12px;text-align:left;width:100%;align-items:center;overflow-wrap:anywhere}.wl small{font-size:15px;flex:none}
 #win{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#win svg{width:min(24vw,110px)}
 </style>
@@ -66,18 +71,23 @@
   <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Remplir le chapeau</button></div></div>
 </main>
 
+<main id="s-relais" class="play" hidden>
+  <div class="head"><span id="ri"></span><button id="rq">Quitter</button></div>
+  <div class="scene"><p id="rp">Passe l'appareil à</p><div id="rav"></div><h1 id="rnom"></h1><p id="rt"></p></div>
+  <button class="go" id="rok"></button>
+</main>
+
 <main id="s-mots" class="play" hidden>
   <div class="head"><span id="mc"></span><button id="mq">Quitter</button></div>
-  <div class="who"><div id="mav"></div><div><p id="mp"></p><h1 id="mn"></h1></div></div>
-  <div class="rule" id="mg"></div>
-  <p id="mh" style="font-weight:800">Écris tes mots en secret : une personne connue, un objet, un film, une blague entre vous… Chaque mot se cache dès que tu passes au suivant.</p>
+  <div class="who"><div id="mav"></div><div><p>Mots secrets de</p><h1 id="mn"></h1></div></div>
+  <p style="font-weight:800">Écris tes mots en secret : une personne connue, un objet, un film, une blague entre vous… Chaque mot se cache dès que tu passes au suivant.</p>
   <div id="ml" style="display:grid;gap:12px"></div><div style="flex:1"></div>
   <button class="go" id="mok">Mettre dans le chapeau</button>
 </main>
 
 <main id="s-avant" class="play" hidden>
   <div class="head"><span id="ac"></span><button id="aq">Quitter</button></div>
-  <div class="who"><div id="aav"></div><div><p>Passe l'appareil à</p><h1 id="an"></h1><p id="at" style="font-weight:800"></p></div></div>
+  <div class="who"><div id="aav"></div><div><p>À toi de jouer</p><h1 id="an"></h1><p id="at" style="font-weight:800"></p></div></div>
   <div class="rule"><p id="ar"></p><p class="big" id="arn"></p><p id="ard"></p></div>
   <div class="sc" id="as"></div><div style="flex:1"></div>
   <button class="go" id="ago">Commencer mon tour</button>
@@ -165,25 +175,25 @@ function deal(){
  const T=ids.map(id=>B.tm[id]);
  B.g={ids,N,A:ids.map(id=>({...P(id).av})),T,tn:Array.from({length:B.teams},(_,t)=>B.names[t]?.trim()||NOM[t]),rs:[...B.rs],sec:B.sec,per:B.per,W:[],i:0,draft:Array(B.per).fill(''),
   r:0,bag:[],t:rnd(B.teams),pp:Array(B.teams).fill(0),p:0,score:Array(B.teams).fill(0),by:B.rs.map(()=>Array(B.teams).fill(0)),found:ids.map(()=>0),best:ids.map(()=>0),turns:ids.map(()=>0),cur:null,seen:false,left:0,turn:[],done:false};
- if(B.src=='nous')return show('mots');B.g.W=bank(ids.length*B.per);begin(B.g)}
-function begin(g){g.bag=shuffle(g.W.map((_,i)=>i));who(g);show('avant')}
+ if(B.src=='nous')return relais('mots','Chacun son tour, vous allez écrire vos mots en secret.');B.g.W=bank(ids.length*B.per);begin(B.g)}
+// Écran de transition : aucun mot ni pointage à l'écran tant que le bon joueur n'a pas l'appareil.
+function relais(vers,info=''){B.g.vers=vers;B.g.info=info;show('relais')}
+function passe(){$('ml').replaceChildren();const g=B.g,i=g.vers=='mots'?g.i:g.p;paint(i);$('ri').textContent=g.vers=='mots'?`Joueur ${g.i+1} sur ${g.N.length}`:`Manche ${g.r+1} sur ${g.rs.length}`;$('rav').innerHTML=ava(g.A[i]);$('rnom').textContent=g.N[i];
+ $('rt').textContent=[g.vers=='mots'?'':g.tn[g.t],g.info].filter(Boolean).join('. ');$('rok').textContent=`Je suis ${g.N[i]}`}
+$('rok').onclick=()=>show(B.g.vers);
+function begin(g,info){g.bag=shuffle(g.W.map((_,i)=>i));who(g);relais('avant',info)}
 function who(g){const L=g.ids.map((_,i)=>i).filter(i=>g.T[i]==g.t);g.p=L[g.pp[g.t]%L.length]}
-// Deux temps : d'abord un écran neutre sans aucun mot, puis l'écriture quand le joueur confirme que c'est lui.
-function mots(){const g=B.g,n=g.N[g.i],w=!!g.pret;$('ml').replaceChildren();$('mc').textContent=`Joueur ${g.i+1} sur ${g.N.length}`;$('mav').innerHTML=ava(g.A[g.i]);$('mp').textContent=w?'Mots secrets de':'Passe l\'appareil à';$('mn').textContent=n;
- $('mg').hidden=w;$('mg').textContent=g.i?`Les mots de ${g.N[g.i-1]} sont cachés dans le chapeau.`:'Chacun son tour, vous allez écrire vos mots en secret.';$('mh').hidden=!w;
- if(!w){$('mok').disabled=false;$('mok').textContent=`Je suis ${n}`;return}
- $('mok').textContent='Mettre dans le chapeau';
+function mots(){const g=B.g;$('ml').replaceChildren();$('mc').textContent=`Joueur ${g.i+1} sur ${g.N.length}`;$('mav').innerHTML=ava(g.A[g.i]);$('mn').textContent=g.N[g.i];
  // Un nom de champ unique empêche le navigateur de remettre le texte du joueur précédent.
  $('ml').innerHTML=g.draft.map((w,k)=>`<div class="slip"><input id="w${k}" name="b${uid()}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="${k<g.per-1?'next':'done'}" aria-label="Mot ${k+1}" placeholder="Mot ${k+1}" value="${esc(w)}"><button data-k="${k}" aria-label="Suggérer le mot ${k+1}">Suggérer</button></div>`).join('');chk();
  // Safari iOS peut réafficher l'ancien texte après coup : on réimpose le bon contenu.
  for(const t of[0,60,250,700])setTimeout(remet,t)}
-const remet=()=>{if(B.scr!='mots'||!B.g?.pret)return;B.g.draft.forEach((w,k)=>{const f=$('w'+k);if(f&&f.value!==w)f.value=w})};
+const remet=()=>{if(B.scr!='mots')return;B.g.draft.forEach((w,k)=>{const f=$('w'+k);if(f&&f.value!==w)f.value=w})};
 const chk=()=>{$('mok').disabled=B.g.draft.some(w=>!w.trim())};
 $('ml').oninput=e=>{B.g.draft[+e.target.id.slice(1)]=e.target.value;chk();save()};
 $('ml').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('w'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
 $('ml').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k,g=B.g;g.draft[k]=bank(1,[...g.W,...g.draft])[0];const f=$('w'+k);f.value=g.draft[k];f.classList.add('vu');clearTimeout(f.t);f.t=setTimeout(()=>f.classList.remove('vu'),3000);chk();save()}};
-$('mok').onclick=()=>{const g=B.g;if(!g.pret){g.pret=true;return show('mots')}
- document.activeElement?.blur();for(const f of $('ml').querySelectorAll('input'))f.value='';if(g.draft.some(w=>!w.trim()))return;g.pret=false;g.W.push(...g.draft.map(w=>w.trim()));g.draft=Array(g.per).fill('');if(++g.i>=g.N.length)begin(g);else show('mots')};
+$('mok').onclick=()=>{const g=B.g;document.activeElement?.blur();for(const f of $('ml').querySelectorAll('input'))f.value='';if(g.draft.some(w=>!w.trim()))return;g.W.push(...g.draft.map(w=>w.trim()));g.draft=Array(g.per).fill('');const d=g.N[g.i];if(++g.i>=g.N.length)begin(g,'Le chapeau est plein !');else relais('mots',`Les mots de ${d} sont cachés dans le chapeau.`)};
 
 /* ---------- le tour ---------- */
 const board=(g,on)=>g.tn.map((n,t)=>[n,t]).sort((a,b)=>g.score[b[1]]-g.score[a[1]]).map(([n,t])=>`<div class="${t===on?'on':''}"><span>${esc(n)}</span><span class="big">${g.score[t]}</span></div>`).join('');
@@ -217,7 +227,7 @@ function bilan(){const g=B.g,k=okd(g).length;$('bt').textContent=g.time?'Temps �
  $('bl').innerHTML=g.turn.map((x,i)=>`<button data-i="${i}" aria-pressed="${x.ok}"><span>${esc(g.W[x.w])}</span><small>${x.ok?'✓ Trouvé':'Pas trouvé'}</small></button>`).join('');$('bok').textContent=`Compter ${pl(k,'point')}`}
 $('bl').onclick=e=>{const b=e.target.closest('[data-i]');if(b){const x=B.g.turn[+b.dataset.i];x.ok=!x.ok;bilan();save()}};
 $('bok').onclick=()=>{const g=B.g,ok=okd(g),k=ok.length,p=g.p;g.score[g.t]+=k;g.by[g.r][g.t]+=k;g.found[p]+=k;g.best[p]=Math.max(g.best[p],k);g.turns[p]++;g.bag=g.bag.filter(w=>!ok.includes(w));g.turn=[];g.cur=null;
- g.pp[g.t]++;g.t=(g.t+1)%g.tn.length;who(g);if(g.bag.length)return show('avant');if(g.r+1<g.rs.length)return show('manche');tally(g);show('end')};
+ g.pp[g.t]++;g.t=(g.t+1)%g.tn.length;who(g);if(g.bag.length)return relais('avant',`${g.N[p]} vient de marquer ${pl(k,'point')}`);if(g.r+1<g.rs.length)return show('manche');tally(g);show('end')};
 function manche(){const g=B.g;$('xs').textContent=`Fin de la manche ${g.r+1}. Tous les mots retournent dans le chapeau.`;$('xl').innerHTML=board(g);$('xok').textContent=`Manche ${g.r+2} : ${g.rs[g.r+1][0]}`}
 $('xok').onclick=()=>{const g=B.g;g.r++;begin(g)};
 const top=g=>{const m=Math.max(...g.score);return g.score.map((s,t)=>t).filter(t=>g.score[t]==m)};
@@ -231,14 +241,14 @@ function stats(){const A=S.roster.filter(p=>p.bl.games).sort((a,b)=>b.bl.found-a
 $('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');
 $('zero').onclick=()=>ask('Effacer les statistiques ?','Les statistiques de la boulette de tous les joueurs seront effacées. Celles des autres jeux restent.','Effacer',()=>{for(const p of S.roster)for(const k of BL)p.bl[k]=0;show('stat')});
 const quit=()=>ask('Quitter la partie ?','La partie en cours sera perdue. Les joueurs et leurs statistiques restent.','Quitter',()=>{B.g=null;show('set')});
-$('mq').onclick=$('aq').onclick=quit;$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
+$('rq').onclick=$('mq').onclick=$('aq').onclick=quit;$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
 
 /* ---------- branchement ---------- */
 Object.assign(Jeu,{st:B,opts,quit,ecran:'tour',maxi:96,marge:18,pick:i=>plus([...RND[+i]]),after(){},last:'',save(){localStorage.setItem(BK,JSON.stringify(B))},bloque:()=>!end,vu:()=>{if(B.scr=='tour')tour()},
  crowd(){const a=S.table.map(id=>ava(P(id).av));return a.slice(0,2).join('')+HATS+a.slice(2,4).join('')},
  cover:`<svg id="hidemask" viewBox="-14 -14 28 28" style="width:min(42%,150px)">${ball(0,0,1.1,0)}</svg>`,
  card:g=>`<span id="lab">${g.rs[g.r][2]}</span>${word(g.W[g.cur])}`,
- render(scr){if(scr=='mots')mots();if(scr=='avant')avant();if(scr=='tour'){paint(B.g.p);tour()}if(scr=='bilan')bilan();if(scr=='manche')manche();if(scr=='end')fin();if(scr=='stat')stats()}});
+ render(scr){document.body.style.background='';if(scr=='relais'){passe();document.body.style.background='var(--c)'}if(scr=='mots')mots();if(scr=='avant')avant();if(scr=='tour'){paint(B.g.p);tour()}if(scr=='bilan')bilan();if(scr=='manche')manche();if(scr=='end')fin();if(scr=='stat')stats()}});
 show(B.scr=='stat'?'stat':B.g&&!['set','av'].includes(B.scr)?B.scr:'set');
 }
 </script>
