@@ -111,15 +111,22 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:12px}
 .who{display:flex;align-items:center;gap:14px}.who>div:first-child{width:96px;flex:none}.who h1{font-size:clamp(28px,8vw,40px)}
-#card{flex:1;min-height:360px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--b);color:#fff;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+#card{flex:1;min-height:320px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--b);color:#fff;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
 #card *{pointer-events:none}
 #sec{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px 14px;text-align:center;width:100%}
-#sec .big{line-height:1.1}
-#role{font-size:21px}
+#sec{min-height:0;gap:clamp(8px,2.2vh,20px)}
+#s-pass .big,#s-pass h1{font-family:Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em}
+#s-pass h1{font-size:clamp(32px,10vw,46px)}
+#role{font-size:clamp(27px,8.6vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+#lab{background:var(--y);border-radius:18px;padding:5px 30px;font-size:clamp(21px,6.8vw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.3}
+#word{line-height:1;overflow-wrap:normal;width:100%}
+#sec #swoosh{height:20px;flex:none;margin-top:-2px;overflow:visible}
+#card.on #pad{visibility:hidden;height:clamp(64px,15vh,130px);padding:0}
+#next:disabled{background:#ffe9ab;color:var(--ink);border-color:var(--ink)}
 #card.on{background:var(--w);color:var(--ink)}
 #pad{padding:0 0 24px;display:grid;justify-items:center;gap:8px;width:100%}
 #pad svg{width:92px}
-#hidemask{width:min(62%,230px)}
+#sec #hidemask{width:min(62%,230px)}
 </style>
 <main id="s-pass" class="play" hidden>
   <div class="head"><span id="cnt"></span><button id="quit">Quitter</button></div>
@@ -375,11 +382,15 @@ const card=$('card'),COVER='<svg id="hidemask" viewBox="0 0 120 56"><path d="M4 
 var held=false;
 function reveal(){
  const g=S.g;if(!g||held||S.scr!='pass')return;held=true;
- const im=g.imps.includes(g.i),t=im?g.h:g.w,l=Math.max(...t.split(/[\s-]/).map(x=>x.length)),wide=card.clientWidth-32;
- $('sec').innerHTML=`<span id="role">Tu es ${im?'imposteur':'joueur'}</span><span>${im?'Ton indice':'Le mot secret'}</span><span class="big" style="font-size:${Math.min(50,wide/(l*.86))|0}px">${esc(t)}</span>`;
- card.classList.add('on');$('ptxt').textContent='Relâche pour cacher';$('next').disabled=true}
+ const im=g.imps.includes(g.i),t=im?g.h:g.w,sec=$('sec');
+ const H=card.offsetHeight;card.style.flex='none';card.style.height=H+'px';card.style.minHeight=0;card.classList.add('on');
+ sec.innerHTML=`<span id="role">Tu es ${im?'imposteur':'joueur'}</span><span id="lab">${im?'Ton indice':'Le mot secret'}</span><span class="big" id="word"><span>${esc(t)}</span></span><svg id="swoosh" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16Q50 0 98 10" fill="none" stroke="#ffd02e" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+ // Le plus gros possible, sans couper un mot ni déborder de la carte.
+ const w=$('word');let z=104;do w.style.fontSize=(z-=4)+'px';while(z>24&&(w.scrollWidth>w.clientWidth||$('swoosh').getBoundingClientRect().bottom-$('role').getBoundingClientRect().top>sec.clientHeight-32));
+ $('swoosh').style.width=Math.min(w.clientWidth,Math.max(110,w.firstChild.getBoundingClientRect().width))+'px';
+ $('ptxt').textContent='Relâche pour cacher';$('next').disabled=true}
 function hide(){
- const was=held;held=false;$('sec').innerHTML=COVER;card.classList.remove('on');$('ptxt').textContent='Maintiens ton doigt ici';
+ const was=held;held=false;$('sec').innerHTML=COVER;card.classList.remove('on');card.style.cssText='';$('ptxt').textContent='Maintiens ton doigt ici';
  if(was&&S.g){S.g.seen=true;$('next').disabled=false;save()}}
 card.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{card.setPointerCapture(e.pointerId)}catch{}reveal()});
 for(const x of['pointerup','pointercancel','lostpointercapture','blur'])card.addEventListener(x,()=>held&&hide());
