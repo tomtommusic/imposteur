@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La boulette</title>
+<meta name="description" content="Le jeu de la boulette (le chapeau) en français, en équipes, sur un seul appareil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="La boulette">
+<meta property="og:description" content="Décrire, dire un seul mot, mimer. Toujours avec les mêmes mots !">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-boulette.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un chapeau rempli de boulettes de papier entre des personnages dessinés">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#ff9fcb">
+<link rel="stylesheet" href="commun.css">
+<style>
+@font-face{font-family:"Titan One";src:url(titan.woff2) format("woff2");font-display:swap}
+:root{--y:#ff9fcb;--tile:#ffe0ee;--nx:#ffd3e6;--dis:#ffc6df;--dist:#6b3450;--pill:#ff9fcb;--sel:#ff9fcb;--tf:"Titan One","Bowlby One",sans-serif}
+#top h1{font-size:clamp(46px,14vw,78px)}
+#crowd{align-items:end}#crowd svg:nth-child(odd){margin-top:0}
+#crowd svg.hat{width:min(40vw,290px);margin-inline:-2vw}
+.team{border:3px solid var(--ink);border-radius:18px;padding:10px;display:grid;gap:10px}
+.team input{font-weight:800}
+.team .chips button{display:flex;align-items:center;gap:6px;padding:3px 12px 3px 6px}.team svg{width:34px;flex:none}
+.count{display:flex;align-items:center;justify-content:space-between;gap:12px}.count .row{gap:12px;flex:none}.count .big{font-size:30px;min-width:1.5em;text-align:center}
+#rl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:8px 8px 8px 12px;overflow-wrap:anywhere}.rd small{display:block;font-size:14px;line-height:1.3;color:var(--mut)}
+#s-av .o button{background:var(--tile)}#s-av .o button.c{background:var(--k,none)}
+.slip{display:flex;gap:8px}.slip input{background:#fff;transform:rotate(-.4deg)}.slip:nth-child(even) input{transform:rotate(.5deg)}
+.slip button{flex:none;padding:0 14px}
+.rule{background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:16px;text-align:center}.rule .big{font-size:clamp(30px,9vw,44px);margin:4px 0 6px}
+.sc{display:grid;gap:8px}.sc div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--w);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;overflow-wrap:anywhere}.sc div.on{background:var(--ink);color:#fff}.sc .big{font-size:28px;flex:none;overflow-wrap:normal}#secn{width:84px;flex:none;padding:6px 2px;text-align:center;font-weight:900;font-size:24px;appearance:textfield;-moz-appearance:textfield}#secn::-webkit-inner-spin-button{appearance:none}
+#clk{font:900 clamp(52px,17vw,76px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+#prog{height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}#prog i{display:block;height:100%;background:var(--b)}
+#s-tour{height:100%;gap:12px}
+#s-tour #card{min-height:230px}
+#s-tour .big{font-family:Figtree,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em}
+#two{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}#two button{min-height:70px;font-size:20px}
+#card.on #pad{height:clamp(50px,11vh,110px)}
+.wl{display:grid;gap:8px}.wl button{display:flex;justify-content:space-between;gap:12px;text-align:left;width:100%;align-items:center;overflow-wrap:anywhere}.wl small{font-size:15px;flex:none}
+#win{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#win svg{width:min(24vw,110px)}
+</style>
+</head>
+<body>
+<main id="s-set">
+  <header id="top"><a id="home" href="./">Tous les jeux</a><h1>La boulette</h1><button id="tostat">Classement et statistiques</button><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div class="cols">
+    <section id="tablebox"></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>Les équipes</h2><p class="note">Touche un joueur pour le changer d'équipe.</p><div class="count"><b>Nombre d'équipes</b><div class="row"><button class="sq" data-q="teams" data-d="-1" aria-label="Une équipe de moins">−</button><span class="big" id="q-teams"></span><button class="sq" data-q="teams" data-d="1" aria-label="Une équipe de plus">+</button></div></div><div id="teams" style="display:grid;gap:10px"></div><button id="mix">Mélanger les équipes</button></section>
+      <section><h2>Le chapeau</h2><div id="src" class="chips"><button data-s="nous">On écrit nos mots</button><button data-s="jeu">Mots du jeu</button></div><p class="note" id="srcn"></p>
+        <div class="count"><b>Mots par joueur</b><div class="row"><button class="sq" data-q="per" data-d="-1" aria-label="Un mot de moins">−</button><span class="big" id="q-per"></span><button class="sq" data-q="per" data-d="1" aria-label="Un mot de plus">+</button></div></div><p id="tot" style="font-weight:800"></p></section>
+      <section><h2>Les manches</h2><ol id="rl"></ol><button id="radd">Ajouter une manche</button></section>
+      <section><h2>Durée d'un tour</h2><div id="sec-l" class="chips"></div><div class="count"><label for="secn"><b>Ma durée</b><br><span class="note" id="secd"></span></label><div class="row" style="gap:8px"><button class="sq" data-q="sec" data-d="-5" aria-label="5 secondes de moins">−</button><input id="secn" type="number" inputmode="numeric" min="5" max="600"><button class="sq" data-q="sec" data-d="5" aria-label="5 secondes de plus">+</button></div></div></section>
+    </div>
+  </div></div>
+  <div id="how"><div><h2>Comment jouer</h2><ol><li>On remplit le chapeau de mots secrets.</li><li>À ton tour, garde le doigt sur la carte pour lire le mot, relâche, puis fais-le deviner à ton équipe. Touche « Trouvé » et passe au suivant.</li><li>Quand le chapeau est vide, la manche est finie. On remet tous les mêmes mots pour la manche suivante, avec une règle plus difficile.</li><li>L'équipe qui a le plus de points à la fin gagne.</li></ol></div>
+  <div><h2>Les règles d'or</h2><ul><li>1 point par mot trouvé.</li><li>Ne dis jamais le mot, ni un mot de la même famille.</li><li>Tu peux passer : le mot retourne dans le chapeau.</li><li>Retiens bien les mots des autres, ils vont revenir !</li></ul></div></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Remplir le chapeau</button></div></div>
+</main>
+
+<main id="s-mots" class="play" hidden>
+  <div class="head"><span id="mc"></span><button id="mq">Quitter</button></div>
+  <div class="who"><div id="mav"></div><div><p>Passe l'appareil à</p><h1 id="mn"></h1></div></div>
+  <p style="font-weight:800">Écris tes mots en secret : une personne connue, un objet, un film, une blague entre vous…</p>
+  <div id="ml" style="display:grid;gap:12px"></div><div style="flex:1"></div>
+  <button class="go" id="mok">Mettre dans le chapeau</button>
+</main>
+
+<main id="s-avant" class="play" hidden>
+  <div class="head"><span id="ac"></span><button id="aq">Quitter</button></div>
+  <div class="who"><div id="aav"></div><div><p>Passe l'appareil à</p><h1 id="an"></h1><p id="at" style="font-weight:800"></p></div></div>
+  <div class="rule"><p id="ar"></p><p class="big" id="arn"></p><p id="ard"></p></div>
+  <div class="sc" id="as"></div><div style="flex:1"></div>
+  <button class="go" id="ago">Commencer mon tour</button>
+</main>
+
+<main id="s-tour" class="play" hidden>
+  <div class="head"><span id="tn"></span><button id="tp">Pause</button></div>
+  <div id="clk" role="timer"></div><div id="prog"><i></i></div>
+  <div id="slot" style="display:contents"></div>
+  <div id="two"><button id="tpass">Passer</button><button class="go" id="tok">Trouvé !</button></div>
+</main>
+
+<main id="s-bilan" class="play" hidden>
+  <h1 id="bt" style="text-align:center;font-size:clamp(34px,10vw,48px)"></h1><p id="bs" style="text-align:center"></p>
+  <div class="wl" id="bl"></div><div style="flex:1"></div>
+  <div class="s2"><button class="go" id="bok"></button></div>
+</main>
+
+<main id="s-manche" class="play" hidden>
+  <h1 style="text-align:center;font-size:clamp(36px,11vw,52px)">Le chapeau est vide !</h1><p id="xs" style="text-align:center;font-weight:800"></p>
+  <div class="hatbox" style="width:min(70%,280px);margin:auto"></div>
+  <div class="sc" id="xl"></div><button class="go" id="xok"></button>
+</main>
+
+<main id="s-end" class="play" hidden>
+  <h1 id="et" style="text-align:center;font-size:clamp(34px,10vw,50px)"></h1><div id="win"></div>
+  <div class="sc" id="el"></div>
+  <div class="box"><h2>Les joueurs</h2><ol class="rk" id="ep"></ol></div>
+  <div class="btns"><button class="go" id="again">Nouvelle partie</button><button id="edit">Modifier la partie</button></div>
+</main>
+
+<main id="s-stat" class="play" hidden>
+  <div class="head"><h1 style="font-size:30px">Classement</h1><button id="sback">Retour</button></div>
+  <div class="box"><p id="nostat">Aucun mot trouvé pour l'instant. Termine une partie pour lancer le classement.</p><ol class="rk" id="rank"></ol></div>
+  <button id="zero">Effacer les statistiques de la boulette</button><div id="backup"></div>
+</main>
+
+<script src="commun.js"></script>
+<script src="mots.js"></script>
+<script>
+monte();
+{
+const BK='boulette-v1',BANK=Object.values(RAW).flatMap(x=>x.split(';').map(y=>y.split('|')[0]));
+const RND=[['Avec tes mots','Décris le mot avec autant de mots que tu veux.','Décris'],['Un seul mot','Dis un seul mot, et rien d\'autre.','Un seul mot'],['Le mime','Mime sans parler et sans faire de bruit.','Mime'],['Les sons','Fais seulement des sons, sans mots ni gestes.','Fais des sons'],['La statue','Prends une seule pose et ne bouge plus.','Prends la pose'],['Le dessin','Dessine sur une feuille, sans lettres ni chiffres.','Dessine'],['Trois mots','Dis exactement trois mots, pas un de plus.','Trois mots']];
+const NOM=['Les Cornichons','Les Ratons','Les Guimauves','Les Orignaux','Les Chaussettes','Les Pingouins'];
+let B={teams:2,tm:{},names:[...NOM],src:'nous',per:4,rs:RND.slice(0,3),sec:45,used:[],scr:'set',g:null};
+try{const s=JSON.parse(localStorage.getItem(BK));if(s&&typeof s=='object')B={...B,...s}}catch{}
+if(!Array.isArray(B.rs)||!B.rs.every(Array.isArray))B.rs=RND.slice(0,3);
+document.querySelector('.hatbox').innerHTML=HATS;$('slot').append($('card'));
+
+/* ---------- réglages ---------- */
+const mmss=s=>`${Math.floor(s/60)} min${s%60?' '+s%60+' s':''}`;
+const team=t=>S.table.filter(id=>B.tm[id]==t);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const mixTeams=()=>{B.tm={};shuffle([...S.table]).forEach((id,i)=>B.tm[id]=i%B.teams)};
+function opts(){
+ const n=S.table.length,mx=Math.min(6,Math.max(2,Math.floor(n/2)));B.teams=Math.min(Math.max(2,B.teams),mx);
+ for(const id in B.tm)if(!S.table.includes(id))delete B.tm[id];
+ for(const id of S.table)if(!(B.tm[id]<B.teams)){let t=0;for(let k=1;k<B.teams;k++)if(team(k).length<team(t).length)t=k;B.tm[id]=t}
+ $('q-teams').textContent=B.teams;$('q-per').textContent=B.per;
+ for(const b of document.querySelectorAll('[data-q]')){const q=b.dataset.q,v=B[q]+ +b.dataset.d;b.disabled=q=='teams'?v<2||v>mx:q=='sec'?v<5||v>600:v<1||v>10}
+ if(document.activeElement!=$('secn'))$('secn').value=B.sec;$('secd').textContent=B.sec<60?'en secondes':`en secondes, soit ${mmss(B.sec)}`;
+ const f=document.activeElement?.id;if(!/^tn\d/.test(f))$('teams').innerHTML=Array.from({length:B.teams},(_,t)=>`<div class="team"><input id="tn${t}" maxlength="24" autocomplete="off" autocapitalize="words" aria-label="Nom de l'équipe ${t+1}" placeholder="${NOM[t]}" value="${esc(B.names[t])}"><div class="chips">${team(t).map(id=>{const nm=esc(label(P(id),S.table.indexOf(id)));return`<button data-w="${id}" aria-label="Changer ${nm} d'équipe">${ava(P(id).av)}${nm}</button>`}).join('')||'<span class="note">Aucun joueur</span>'}</div></div>`).join('');
+ for(const b of document.querySelectorAll('#src button'))b.setAttribute('aria-pressed',b.dataset.s==B.src);
+ $('srcn').textContent=B.src=='nous'?'Chacun écrit ses mots en secret. Un bouton peut en suggérer.':`Le jeu pige au hasard dans ses ${BANK.length} mots. On commence tout de suite.`;
+ $('tot').textContent=`${n*B.per} mots dans le chapeau.`;$('start').textContent=B.src=='nous'?'Remplir le chapeau':'Commencer la partie';
+ $('rl').innerHTML=B.rs.map((r,i)=>`<li class="rd"><div><b>${i+1}. ${esc(r[0])}</b><small>${esc(r[1])}</small></div><button class="sq" data-up="${i}" aria-label="Monter la manche ${i+1}" ${i?'':'disabled'}>↑</button><button class="sq" data-rm="${i}" aria-label="Retirer la manche ${i+1}" ${B.rs.length>1?'':'disabled'}>×</button></li>`).join('');$('radd').disabled=B.rs.length>=8;
+ $('sec-l').innerHTML=[30,45,60,90].map(s=>`<button data-t="${s}" aria-pressed="${s==B.sec}">${s} s</button>`).join('');
+ const small=[...Array(B.teams).keys()].some(t=>team(t).length<2),bad=n<4?'Il faut au moins 4 joueurs.':small?'Chaque équipe a besoin d\'au moins 2 joueurs.':'';
+ $('msg').hidden=!bad;$('msg').textContent=bad;$('start').disabled=!!bad}
+$('s-set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.q){B[d.q]+=+d.d;if(d.q=='teams')mixTeams()}else if(d.w)B.tm[d.w]=(B.tm[d.w]+1)%B.teams;else if(b.id=='mix')mixTeams();else if(d.s)B.src=d.s;else if(d.t)B.sec=+d.t;
+ else if(d.up)B.rs.splice(+d.up-1,0,B.rs.splice(+d.up,1)[0]);else if(d.rm)B.rs.splice(+d.rm,1);else if(b.id=='radd')return addR();else return;opts();save()});
+const plus=x=>{B.rs.push(x);opts();save()};
+function addR(){ask('Ajouter une manche','','Ajouter ma manche',()=>{const n=$('rn').value.trim(),d=$('rd').value.trim();if(n)plus([n,d||'À vous de fixer la règle.',n])},
+ RND.map((r,i)=>`<button data-p="${i}" style="text-align:left"><b>${r[0]}</b><small style="display:block;font-weight:500">${r[1]}</small></button>`).join('')+'<p style="font-weight:800;margin:10px 0 0">Ou invente la tienne</p><input id="rn" maxlength="24" autocomplete="off" placeholder="Nom de la manche" aria-label="Nom de la manche"><input id="rd" maxlength="90" autocomplete="off" placeholder="La règle à suivre" aria-label="Règle de la manche">');
+ $('dy').disabled=true;$('rn').oninput=()=>{$('dy').disabled=!$('rn').value.trim()};$('dlg').addEventListener('close',()=>{$('dy').disabled=false},{once:true})}
+$('secn').oninput=()=>{const v=Math.round(+$('secn').value);if(v>=5&&v<=600){B.sec=v;opts();save()}};$('secn').onchange=()=>{const v=Math.round(+$('secn').value)||B.sec;B.sec=Math.min(600,Math.max(5,v));$('secn').value=B.sec;opts();save()};$('secn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
+$('teams').oninput=e=>{B.names[+e.target.id.slice(2)]=e.target.value;save()};
+
+/* ---------- le chapeau ---------- */
+function bank(k,not=[]){let L=BANK.filter(w=>!B.used.includes(w)&&!not.includes(w));if(L.length<k){B.used=[];L=BANK.filter(w=>!not.includes(w))}const o=shuffle([...L]).slice(0,k);B.used.push(...o);return o}
+function deal(){
+ const ids=[...S.table],seen={},N=ids.map((id,i)=>{const t=label(P(id),i),k=t.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${t} (${seen[k]})`:t});
+ const T=ids.map(id=>B.tm[id]);
+ B.g={ids,N,A:ids.map(id=>({...P(id).av})),T,tn:Array.from({length:B.teams},(_,t)=>B.names[t]?.trim()||NOM[t]),rs:[...B.rs],sec:B.sec,per:B.per,W:[],i:0,draft:Array(B.per).fill(''),
+  r:0,bag:[],t:rnd(B.teams),pp:Array(B.teams).fill(0),p:0,score:Array(B.teams).fill(0),by:B.rs.map(()=>Array(B.teams).fill(0)),found:ids.map(()=>0),best:ids.map(()=>0),turns:ids.map(()=>0),cur:null,seen:false,left:0,turn:[],done:false};
+ if(B.src=='nous')return show('mots');B.g.W=bank(ids.length*B.per);begin(B.g)}
+function begin(g){g.bag=shuffle(g.W.map((_,i)=>i));who(g);show('avant')}
+function who(g){const L=g.ids.map((_,i)=>i).filter(i=>g.T[i]==g.t);g.p=L[g.pp[g.t]%L.length]}
+function mots(){const g=B.g;$('mc').textContent=`${g.i+1} sur ${g.N.length}`;$('mav').innerHTML=ava(g.A[g.i]);$('mn').textContent=g.N[g.i];
+ $('ml').innerHTML=g.draft.map((w,k)=>`<div class="slip"><input id="w${k}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="${k<g.per-1?'next':'done'}" aria-label="Mot ${k+1}" placeholder="Mot ${k+1}" value="${esc(w)}"><button data-k="${k}" aria-label="Suggérer le mot ${k+1}">Suggérer</button></div>`).join('');chk()}
+const chk=()=>{$('mok').disabled=B.g.draft.some(w=>!w.trim())};
+$('ml').oninput=e=>{B.g.draft[+e.target.id.slice(1)]=e.target.value;chk();save()};
+$('ml').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('w'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
+$('ml').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k,g=B.g;g.draft[k]=bank(1,[...g.W,...g.draft])[0];$('w'+k).value=g.draft[k];chk();save()}};
+$('mok').onclick=()=>{const g=B.g;g.W.push(...g.draft.map(w=>w.trim()));g.draft=Array(g.per).fill('');if(++g.i>=g.N.length)begin(g);else show('mots')};
+
+/* ---------- le tour ---------- */
+const board=(g,on)=>g.tn.map((n,t)=>[n,t]).sort((a,b)=>g.score[b[1]]-g.score[a[1]]).map(([n,t])=>`<div class="${t===on?'on':''}"><span>${esc(n)}</span><span class="big">${g.score[t]}</span></div>`).join('');
+function avant(){const g=B.g,r=g.rs[g.r];$('ac').textContent=`Manche ${g.r+1} sur ${g.rs.length}`;$('aav').innerHTML=ava(g.A[g.p]);$('an').textContent=g.N[g.p];$('at').textContent=g.tn[g.t];
+ $('ar').textContent=`${pl(g.bag.length,'mot')} dans le chapeau`;$('arn').textContent=r[0];$('ard').textContent=r[1];$('as').innerHTML=board(g,g.t)}
+let end=0,iv=0,ac=null;
+const beep=(f,at,d=.18)=>{try{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.25,ac.currentTime+at);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+at+d);o.connect(v).connect(ac.destination);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+d)}catch{}};
+const okd=g=>g.turn.filter(x=>x.ok).map(x=>x.w);
+// Pige un mot : d'abord ceux qu'on n'a pas vus pendant ce tour, ensuite ceux qu'on a passés.
+function draw(g){const ok=okd(g),rest=g.bag.filter(w=>!ok.includes(w)),fresh=rest.filter(w=>!g.turn.some(x=>x.w==w));let L=fresh.length?fresh:rest.filter(w=>w!=g.cur);if(!L.length)L=rest;
+ g.cur=L.length?L[rnd(L.length)]:null;g.seen=false;return g.cur!=null}
+const mark=(g,ok)=>{const x=g.turn.find(x=>x.w==g.cur);x?x.ok=ok:g.turn.push({w:g.cur,ok})};
+$('ago').onclick=()=>{const g=B.g;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
+ g.turn=[];g.cur=null;g.left=g.sec*1000;draw(g);go();show('tour')};
+function go(){end=Date.now()+B.g.left;clearInterval(iv);iv=setInterval(tick,200)}
+function pause(){if(!end)return;B.g.left=Math.max(0,end-Date.now());end=0;clearInterval(iv);if(held)hide();if(B.scr=='tour')tour();save()}
+function tick(){const g=B.g,a=Math.ceil(g.left/1000);g.left=Math.max(0,end-Date.now());const s=Math.ceil(g.left/1000);if(s!=a){if(s<=5&&s)beep(660,0,.09);clock();save()}if(g.left<=0)over(true)}
+function clock(){const g=B.g,s=Math.ceil(g.left/1000);$('clk').textContent=g.sec<100?s:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('prog').firstChild.style.width=g.left/g.sec/10+'%'}
+function over(time){const g=B.g;end=0;clearInterval(iv);if(time){for(const k of[0,.22,.44])beep(440,k,.2);try{navigator.vibrate?.([300,120,300])}catch{}}
+ if(g.cur!=null&&(g.seen||held)&&!g.turn.some(x=>x.w==g.cur))g.turn.push({w:g.cur,ok:false});g.time=!!time;show('bilan')}
+function tour(){const g=B.g,run=!!end;$('tn').textContent=`${g.N[g.p]}, ${g.rs[g.r][0].toLowerCase()}`;$('tp').textContent=run?'Pause':'Reprendre';clock();$('tok').disabled=!run||!g.seen;
+ $('tpass').disabled=!run||!g.seen||g.bag.length-okd(g).length<2;$('ptxt').textContent=run?'Maintiens ton doigt pour lire':'En pause'}
+$('tp').onclick=()=>{if(end)pause();else{go();tour()}};
+$('tok').onclick=()=>{const g=B.g;if(!end||!g.seen)return;mark(g,true);beep(880,0,.1);draw(g)?(hide(),tour(),save()):over(false)};
+$('tpass').onclick=()=>{const g=B.g;if(!end||!g.seen)return;mark(g,false);draw(g);hide();tour();save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* ---------- fin du tour ---------- */
+function bilan(){const g=B.g,k=okd(g).length;$('bt').textContent=g.time?'Temps écoulé !':'Chapeau vidé !';
+ $('bs').textContent=g.turn.length?'Touche un mot pour corriger. Les mots pas trouvés restent secrets : garde l\'écran pour toi.':'Aucun mot vu pendant ce tour.';
+ $('bl').innerHTML=g.turn.map((x,i)=>`<button data-i="${i}" aria-pressed="${x.ok}"><span>${esc(g.W[x.w])}</span><small>${x.ok?'✓ Trouvé':'Pas trouvé'}</small></button>`).join('');$('bok').textContent=`Compter ${pl(k,'point')}`}
+$('bl').onclick=e=>{const b=e.target.closest('[data-i]');if(b){const x=B.g.turn[+b.dataset.i];x.ok=!x.ok;bilan();save()}};
+$('bok').onclick=()=>{const g=B.g,ok=okd(g),k=ok.length,p=g.p;g.score[g.t]+=k;g.by[g.r][g.t]+=k;g.found[p]+=k;g.best[p]=Math.max(g.best[p],k);g.turns[p]++;g.bag=g.bag.filter(w=>!ok.includes(w));g.turn=[];g.cur=null;
+ g.pp[g.t]++;g.t=(g.t+1)%g.tn.length;who(g);if(g.bag.length)return show('avant');if(g.r+1<g.rs.length)return show('manche');tally(g);show('end')};
+function manche(){const g=B.g;$('xs').textContent=`Fin de la manche ${g.r+1}. Tous les mots retournent dans le chapeau.`;$('xl').innerHTML=board(g);$('xok').textContent=`Manche ${g.r+2} : ${g.rs[g.r+1][0]}`}
+$('xok').onclick=()=>{const g=B.g;g.r++;begin(g)};
+const top=g=>{const m=Math.max(...g.score);return g.score.map((s,t)=>t).filter(t=>g.score[t]==m)};
+function tally(g){if(g.done)return;g.done=true;const W=top(g);g.ids.forEach((id,i)=>{const s=P(id)?.bl;if(!s)return;s.games++;if(W.length==1&&W[0]==g.T[i])s.wins++;s.found+=g.found[i];s.best=Math.max(s.best,g.best[i]);s.turns+=g.turns[i]})}
+function fin(){const g=B.g,W=top(g);$('et').textContent=W.length>1?`Égalité entre ${and(W.map(t=>g.tn[t]))} !`:`Victoire : ${g.tn[W[0]]} !`;
+ $('win').innerHTML=g.A.map((a,i)=>W.includes(g.T[i])?ava(a):'').join('');
+ $('el').innerHTML=g.tn.map((n,t)=>t).sort((a,b)=>g.score[b]-g.score[a]).map(t=>`<div class="${W.includes(t)?'on':''}"><span>${esc(g.tn[t])}<br><small style="font-weight:500">${g.by.map((b,r)=>`Manche ${r+1} : ${b[t]}`).join(', ')}</small></span><span class="big">${g.score[t]}</span></div>`).join('');
+ $('ep').innerHTML=g.N.map((_,i)=>i).sort((a,b)=>g.found[b]-g.found[a]).map(i=>`<li><b>${1+g.found.filter(x=>x>g.found[i]).length}</b>${ava(g.A[i])}<div><b>${esc(g.N[i])}</b><small>${esc(g.tn[g.T[i]])}. Meilleur tour : ${g.best[i]}</small></div><span class="big">${g.found[i]}</span></li>`).join('')}
+function stats(){const A=S.roster.filter(p=>p.bl.games).sort((a,b)=>b.bl.found-a.bl.found);$('nostat').hidden=!!A.length;$('zero').hidden=!A.length;
+ $('rank').innerHTML=A.map(p=>{const s=p.bl;return`<li><b>${1+A.filter(x=>x.bl.found>s.found).length}</b>${ava(p.av)}<div><b>${esc(label(p,S.table.indexOf(p.id)))}</b><small>${pl(s.found,'mot')} en ${pl(s.games,'partie')}</small></div><span class="big">${s.found}</span><details><summary>Statistiques</summary><dl><dt>Parties gagnées</dt><dd>${s.wins} sur ${s.games}</dd><dt>Meilleur tour</dt><dd>${pl(s.best,'mot')}</dd><dt>Moyenne par tour</dt><dd>${s.turns?(s.found/s.turns).toFixed(1).replace('.',','):0}</dd></dl></details></li>`}).join('')}
+$('tostat').onclick=()=>show('stat');$('sback').onclick=()=>show('set');
+$('zero').onclick=()=>ask('Effacer les statistiques ?','Les statistiques de la boulette de tous les joueurs seront effacées. Celles des autres jeux restent.','Effacer',()=>{for(const p of S.roster)for(const k of BL)p.bl[k]=0;show('stat')});
+const quit=()=>ask('Quitter la partie ?','La partie en cours sera perdue. Les joueurs et leurs statistiques restent.','Quitter',()=>{B.g=null;show('set')});
+$('mq').onclick=$('aq').onclick=quit;$('start').onclick=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}deal()};$('again').onclick=deal;$('edit').onclick=()=>show('set');
+
+/* ---------- branchement ---------- */
+Object.assign(Jeu,{st:B,opts,quit,ecran:'tour',maxi:96,marge:18,pick:i=>plus([...RND[+i]]),after(){},last:'',save(){localStorage.setItem(BK,JSON.stringify(B))},bloque:()=>!end,vu:()=>{if(B.scr=='tour')tour()},
+ crowd(){const a=S.table.map(id=>ava(P(id).av));return a.slice(0,2).join('')+HATS+a.slice(2,4).join('')},
+ cover:`<svg id="hidemask" viewBox="-14 -14 28 28" style="width:min(42%,150px)">${ball(0,0,1.1,0)}</svg>`,
+ card:g=>`<span id="lab">${g.rs[g.r][2]}</span>${word(g.W[g.cur])}`,
+ render(scr){if(scr=='mots')mots();if(scr=='avant')avant();if(scr=='tour'){paint(B.g.p);tour()}if(scr=='bilan')bilan();if(scr=='manche')manche();if(scr=='end')fin();if(scr=='stat')stats()}});
+show(B.scr=='stat'?'stat':B.g&&!['set','av'].includes(B.scr)?B.scr:'set');
+}
+</script>
+</body>
+</html>

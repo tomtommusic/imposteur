@@ -70,12 +70,16 @@ const ava=(v,mask,role)=>{
  if(co)return `<svg viewBox="-3 -19 106 137" aria-hidden="true">${co[1]?.()||''}${body(role=='loup')}${co[2]()}</svg>`;
  return `<svg viewBox="0 0 100 118" aria-hidden="true">${body()}</svg>`};
 
+/* ---------- chapeau de la boulette ---------- */
+const ball=(x,y,r,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r})"><path d="M-9-5-4-10 3-9 9-6 10 2 6 9-2 10-9 6-11 0Z" fill="#fff" ${K}/><path d="M-4-10-2-2-9 6M-2-2 6-1 9-6M6-1 3 5 6 9M3 5-2 10" fill="none" stroke="#141414" stroke-width="1.600" stroke-linejoin="round"/></g>`;
+const HATS=`<svg class="hat" viewBox="0 0 200 190" aria-hidden="true">${ball(62,44,1.7,10)}${ball(138,40,1.8,60)}${ball(100,20,1.9,-20)}${ball(28,20,1.2,40)}${ball(174,16,1.2,-30)}${ball(84,66,1.7,90)}${ball(120,66,1.7,150)}<ellipse cx="100" cy="82" rx="58" ry="13" fill="#2b2b2b" ${K}/>${ball(74,74,1.5,30)}${ball(104,72,1.6,-40)}${ball(130,75,1.4,80)}<path d="M42 82Q100 104 158 82L148 168H52Z" fill="#141414" ${K}/><path d="M50 146Q100 162 150 146L148 168Q100 180 52 168Z" fill="#ffd02e" ${K}/><path d="M56 98 63 138" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M12 168Q100 194 188 168 184 188 100 189 16 188 12 168Z" fill="#141414" ${K}/></svg>`;
+
 // Jeu : ce que chaque page fournit (st : son état, render, opts, card, etc.)
 const Jeu={};
 /* ---------- état et joueurs ---------- */
-const ST=['games','pts','imp','esc','gue','good','votes','team','wrong'],LG=['games','wins','wolf','wwins','surv','mj'];
-const clean=p=>{const v={},st={},lg={};for(const[k,,l]of PARTS){const n=Math.floor(+p?.av?.[k]);v[k]=n>=0&&n<l.length?n:0}for(const k of ST)st[k]=Math.max(0,Math.floor(+p?.st?.[k])||0);for(const k of LG)lg[k]=Math.max(0,Math.floor(+p?.lg?.[k])||0);
- return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st,lg}};
+const ST=['games','pts','imp','esc','gue','good','votes','team','wrong'],LG=['games','wins','wolf','wwins','surv','mj'],BL=['games','wins','found','best','turns'];
+const clean=p=>{const v={},st={},lg={},bl={};for(const[k,,l]of PARTS){const n=Math.floor(+p?.av?.[k]);v[k]=n>=0&&n<l.length?n:0}for(const k of ST)st[k]=Math.max(0,Math.floor(+p?.st?.[k])||0);for(const k of LG)lg[k]=Math.max(0,Math.floor(+p?.lg?.[k])||0);for(const k of BL)bl[k]=Math.max(0,Math.floor(+p?.bl?.[k])||0);
+ return{id:/^p[a-z0-9]{4,20}$/.test(p?.id)?p.id:uid(),name:typeof p?.name=='string'?p.name.slice(0,24):'',av:v,st,lg,bl}};
 const uid=()=>'p'+rnd(2**31).toString(36)+rnd(2**31).toString(36);
 const mk=(name='')=>{const av=rav();if(av.a==3||av.a==4)av.a=0;return clean({name,av})};
 let S={roster:[],table:[],ses:{},imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null,tab:0,groups:[],grp:null},editId=null;
@@ -97,7 +101,7 @@ function names(){groups();
  $('add').disabled=S.table.length>=30;
  const rest=S.roster.filter(p=>!S.table.includes(p.id));$('savedbox').hidden=!rest.length;
  $('saved').innerHTML=rest.map(p=>`<button data-p="${p.id}" aria-label="Ajouter ${esc(label(p))} à la table">${ava(p.av)}<span>+ ${esc(label(p))}</span></button>`).join('');
- $('crowd').innerHTML=S.table.slice(0,5).map((id,i)=>ava(P(id).av,i==2&&!Jeu.star,i==2&&Jeu.star)).join('')}
+ $('crowd').innerHTML=Jeu.crowd?Jeu.crowd():S.table.slice(0,5).map((id,i)=>ava(P(id).av,i==2&&!Jeu.star,i==2&&Jeu.star)).join('')}
 
 {let s=null,o=null;try{s=JSON.parse(localStorage.getItem(KEY));o=JSON.parse(localStorage.getItem(OLD))}catch{}
  if(s&&Array.isArray(s.roster)){S={...S,...s};S.roster=S.roster.map(clean);S.table=S.table.filter(P);S.groups=(Array.isArray(S.groups)?S.groups:[]).map(cleanG).filter(x=>x.ids.length);if(!G())S.grp=null}
@@ -123,13 +127,13 @@ function ask(t,p,y,fn,items='',no='Annuler',nf=null){nope=nf;$('dt').textContent
 /* ---------- couleur de carte : une couleur et un motif par place à la table (30 combinaisons uniques) ---------- */
 const CARD=[['#1743c9',1],['#ffa3c4',0],['#17693f',1],['#ff8126',0],['#6a35b0',1],['#92d3ff',0],['#b92a1a',1],['#a9eec6',0],['#0a6f78',1],['#d9b8ff',0]];
 const MOT=[k=>[`radial-gradient(${k} 5px,transparent 5.500px)`,'34px 34px'],k=>[`repeating-linear-gradient(45deg,${k} 0 12px,transparent 12px 34px)`,'auto'],k=>[`conic-gradient(${k} 25%,transparent 0 50%,${k} 0 75%,transparent 0)`,'64px 64px'],k=>[`repeating-linear-gradient(0deg,${k} 0 10px,transparent 10px 36px)`,'auto'],k=>[`repeating-linear-gradient(90deg,${k} 0 10px,transparent 10px 36px)`,'auto']];
-var paint=i=>{const[c,w]=(Jeu.palette||CARD)[i%10],[m,z]=MOT[(i+(i/10|0))%5](w?'#ffffff24':'#0000001c'),e=$('s-pass').style;for(const[k,v]of[['c',c],['f',w?'#fff':'#141414'],['m',m],['z',z]])e.setProperty('--'+k,v)};
+var paint=i=>{const[c,w]=(Jeu.palette||CARD)[i%10],[m,z]=MOT[(i+(i/10|0))%5](w?'#ffffff24':'#0000001c'),e=document.body.style;for(const[k,v]of[['c',c],['f',w?'#fff':'#141414'],['m',m],['z',z]])e.setProperty('--'+k,v)};
 
 
 /* ---------- carte secrète : visible seulement pendant l'appui ---------- */
 let held=false;
 function reveal(){
- const g=Jeu.st.g,card=$('card'),sec=$('sec');if(!g||held||Jeu.st.scr!='pass')return;held=true;
+ const g=Jeu.st.g,card=$('card'),sec=$('sec');if(!g||held||Jeu.st.scr!=(Jeu.ecran||'pass')||Jeu.bloque?.())return;held=true;
  const H=card.offsetHeight;card.style.flex='none';card.style.height=H+'px';card.style.minHeight=0;card.classList.add('on');
  sec.innerHTML=Jeu.card(g);
  // Le plus gros possible, sans couper un mot ni déborder de la carte.
@@ -138,7 +142,7 @@ function reveal(){
  $('ptxt').textContent='Relâche pour cacher';$('next').disabled=true}
 function hide(){
  const was=held,card=$('card');held=false;$('sec').innerHTML=Jeu.cover;card.classList.remove('on');card.style.cssText='';$('ptxt').textContent='Maintiens ton doigt ici';
- if(was&&Jeu.st.g){Jeu.st.g.seen=true;$('next').disabled=false;save()}}
+ if(was&&Jeu.st.g){Jeu.st.g.seen=true;$('next').disabled=false;Jeu.vu?.();save()}}
 const word=t=>`<span class="big" id="word"><span>${esc(t)}</span></span><svg id="swoosh" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16Q50 0 98 10" fill="none" stroke="var(--pill)" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 
 /* ---------- mise en place des écrans partagés ---------- */
@@ -146,7 +150,7 @@ function monte(){
 $('tablebox').innerHTML=`<h2>Les groupes</h2><p class="note" id="gnote"></p><div id="groups" class="chips"></div><button id="gsave">Enregistrer les changements</button><button id="gnew">Sauvegarder ce groupe</button><div id="gact" class="row"><button id="gren" style="flex:1">Renommer</button><button id="gdel" style="flex:1">Supprimer</button></div>
       <h2 style="margin-top:18px">Autour de la table</h2><p class="note">Dans l'ordre où l'appareil va circuler. Touche un personnage pour le modifier.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Nouveau joueur</button>
       <div id="savedbox"><p style="font-weight:800;margin:8px 0">Joueurs sauvegardés</p><div id="saved" class="chips"></div></div>`;
-$('backup').outerHTML=`<details class="box"><summary>Copie de sauvegarde</summary><p class="note">Les joueurs, leurs groupes et leurs statistiques des deux jeux sont gardés dans ce navigateur, sur cet appareil. Copie ce texte dans tes notes pour les récupérer plus tard ou les transférer sur un autre appareil.</p><textarea id="bk" rows="4" style="margin:10px 0" aria-label="Texte de sauvegarde"></textarea><div class="btns"><button id="bcopy">Copier ma sauvegarde</button><button id="brest">Restaurer à partir du texte</button></div><p id="bmsg" role="status" style="font-weight:800;margin-top:8px"></p></details>`;
+$('backup').outerHTML=`<details class="box"><summary>Copie de sauvegarde</summary><p class="note">Les joueurs, leurs groupes et leurs statistiques de tous les jeux sont gardés dans ce navigateur, sur cet appareil. Copie ce texte dans tes notes pour les récupérer plus tard ou les transférer sur un autre appareil.</p><textarea id="bk" rows="4" style="margin:10px 0" aria-label="Texte de sauvegarde"></textarea><div class="btns"><button id="bcopy">Copier ma sauvegarde</button><button id="brest">Restaurer à partir du texte</button></div><p id="bmsg" role="status" style="font-weight:800;margin-top:8px"></p></details>`;
 document.body.insertAdjacentHTML('beforeend',`<main id="s-av" class="play" hidden>
   <div id="prev"><div><div id="pic"></div><div class="side"><input id="avn" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Nom du joueur" placeholder="Nom du joueur"><button id="avr">Au hasard</button><button id="avok" class="go" style="min-height:50px;font-size:17px">Terminé</button></div></div></div>
   <div id="opts"><div><div id="ol" style="display:grid;gap:20px"></div><button id="avdel">Supprimer ce joueur</button></div></div>
@@ -171,7 +175,7 @@ $('avdel').onclick=()=>{if(S.table.includes(editId)&&S.table.length<4)return ask
 $('dy').onclick=()=>{$('dlg').close();yes()};$('dn').onclick=()=>{$('dlg').close();nope?.()};
 $('dl').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('dlg').close();Jeu.pick(b.dataset.p)}};
 
-$('names').oninput=e=>{P(S.table[+e.target.id.slice(1)]).name=e.target.value;save()};
+$('names').oninput=e=>{P(S.table[+e.target.id.slice(1)]).name=e.target.value;Jeu.opts();save()};
 $('names').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('n'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
 $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){editId=b.dataset.e;return show('av')}
  S.table.splice(+b.dataset.x,1);prune();names();Jeu.opts();save()};
