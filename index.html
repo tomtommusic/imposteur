@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soirée jeux</title>
-<meta name="description" content="Des jeux de groupe en français, à jouer sur un seul appareil : Trouvez les imposteurs, Le loup-garou, La boulette, Le dictionnaire et Le gribouillis.">
+<meta name="description" content="Des jeux de groupe en français, à jouer sur un seul appareil : Trouvez les imposteurs, Le loup-garou, La boulette, Le dictionnaire et Le gribouillis. Et un jeu vidéo : Labygemmes.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:title" content="Soirée jeux">
@@ -29,7 +29,10 @@
 body{background:#fff;display:grid;grid-template-rows:auto repeat(5,1fr);min-height:100%;height:auto}
 html{background:#fff}
 header{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-header h1{font-size:26px}header p{font-size:15px;font-weight:700}
+header h1{font-size:26px}
+nav{display:flex;gap:6px;flex:1 1 auto;max-width:420px}nav button{flex:1;min-height:46px;padding:6px 10px;border-radius:12px;font-size:16px}nav button[aria-selected=true]{background:#141414;color:#fff}
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+body.video .jeu:not(.v),body:not(.video) .v{display:none}body.video{grid-template-rows:auto 1fr!important;grid-template-columns:1fr!important}
 .jeu{position:relative;isolation:isolate;overflow:hidden;min-height:252px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:inherit;text-decoration:none;border-top:4px solid #141414;padding:22px 16px 0}
 .jeu h2{font-size:clamp(33px,9.4vw,52px)}
 .jeu p{font-weight:700;margin-top:6px}
@@ -42,24 +45,30 @@ header h1{font-size:26px}header p{font-size:15px;font-weight:700}
 #c{background:#ff9fcb}#c h2{font:400 clamp(42px,12vw,68px)/1 "Titan One",sans-serif}#c .c svg.hat{width:min(37vw,220px);margin-inline:-2vw}
 #d{background:#86cdf5}#d h2{font:400 clamp(42px,12vw,66px)/1 "Abril Fatface",serif}#d .c svg.hat{width:min(39vw,230px);margin-inline:-1vw}
 #g{background:#ff9a4d}#g h2{font:400 clamp(50px,15vw,84px)/.95 "Caveat Brush",cursive}#g .c svg.hat{width:min(37vw,220px)}
+#l{background:#16323a;color:#fff6e0;min-height:420px;padding-bottom:22px;justify-content:space-evenly}#l h2{font:400 clamp(50px,15vw,110px)/1 "Lilita One",sans-serif}#l canvas{width:min(100%,900px);display:block;border:4px solid #141414;border-radius:18px;margin-top:18px}
 @media(min-width:760px){#g{grid-column:1/-1}body{grid-template-rows:auto 1fr 1fr 1fr;grid-template-columns:1fr 1fr;height:auto}header{grid-column:1/-1}#b,#d{border-left:4px solid #141414}.jeu{padding-top:20px;min-height:max(290px,calc(50vh - 34px))}.c{margin-top:8px}.c svg{width:min(11vw,17vh)}#a .c svg:nth-child(2),#b .c svg:nth-child(2){width:min(14vw,21vh)}#c .c svg.hat,#d .c svg.hat,#g .c svg.hat{width:min(18vw,27vh)}.jeu h2{font-size:clamp(30px,3.600vw,50px)}#b h2{font-size:clamp(48px,6vw,84px)}#c h2,#d h2,#g h2{font-size:clamp(40px,5vw,70px)}}
 </style>
 </head>
 <body>
-<header><h1>Soirée jeux</h1><p>Choisis un jeu</p></header>
+<header><h1>Soirée jeux</h1><nav role="tablist" aria-label="Sortes de jeux"><button role="tab" id="o1" aria-selected="true">Jeux de soirée</button><button role="tab" id="o2" aria-selected="false">Jeux vidéo</button></nav></header>
 <a class="jeu" id="a" href="imposteur.html"><div><h2>Trouvez les imposteurs</h2><p>Un mot secret. 3 joueurs et plus.</p></div><div class="c" id="ca" aria-hidden="true"></div></a>
 <a class="jeu" id="b" href="loup-garou.html"><svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="400" cy="300" r="140" fill="#f1e8d0"/><g fill="#d9cda9"><circle cx="335" cy="240" r="18"/><circle cx="485" cy="280" r="22"/><circle cx="455" cy="205" r="11"/></g><path fill="#1c2940" d="M0 340Q120 270 260 330T560 310 800 340V420H0Z"/><path fill="#141a26" d="M170 420l20-80h-13l30-92 30 92h-13l20 80ZM556 420l20-80h-13l30-92 30 92h-13l20 80ZM60 420l22-90H68l34-104 34 104h-14l22 90ZM660 420l22-90h-14l34-104 34 104h-14l22 90Z"/></svg><div><h2>Le loup-garou</h2><p>Un maître du jeu et 5 joueurs et plus.</p></div><div class="c" id="cb" aria-hidden="true"></div></a>
 <a class="jeu" id="c" href="boulette.html"><div><h2>La boulette</h2><p>En équipes. 4 joueurs et plus.</p></div><div class="c" id="cc" aria-hidden="true"></div></a>
 <a class="jeu" id="d" href="dictionnaire.html"><div><h2>Le dictionnaire</h2><p>Bluff et mots rares. 3 joueurs et plus.</p></div><div class="c" id="cd" aria-hidden="true"></div></a>
 <a class="jeu" id="g" href="gribouillis.html"><div><h2>Le gribouillis</h2><p>Dessin et fous rires. 3 joueurs et plus.</p></div><div class="c" id="cg" aria-hidden="true"></div></a>
+<a class="jeu v" id="l" href="labygemmes.html"><div><h2>Labygemmes</h2><p>Tower defense. Pose tes gemmes, bâtis ton labyrinthe. 1 joueur.</p></div><canvas id="cl" aria-hidden="true"></canvas></a>
 <script src="commun.js"></script>
+<script src="laby-moteur.js"></script>
+<script src="laby-dessin.js"></script>
 <script>
 {save();const A=S.table.map(id=>P(id).av),R=['sorciere','loup','villageois'];
 $('ca').innerHTML=A.slice(0,3).map((a,i)=>ava(a,i==1)).join('');
 $('cb').innerHTML=R.map((r,i)=>ava(A[(i+1)%A.length],0,r)).join('');
 $('cc').innerHTML=ava(A[0])+HATS+ava(A[A.length-1]);
 $('cd').innerHTML=ava(A[1])+LIVRE+ava(A[2]);
-$('cg').innerHTML=ava(A[2])+CROQUIS+ava(A[0])}
+$('cg').innerHTML=ava(A[2])+CROQUIS+ava(A[0]);
+const onglet=()=>{const v=location.hash=='#jeuxvideo';document.body.classList.toggle('video',v);$('o1').setAttribute('aria-selected',!v);$('o2').setAttribute('aria-selected',v);if(v)demoLaby($('cl'))};
+$('o1').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);onglet()};$('o2').onclick=()=>{location.hash='jeuxvideo'};addEventListener('hashchange',onglet);addEventListener('resize',onglet);onglet()}
 </script>
 </body>
 </html>

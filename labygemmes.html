@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Labygemmes</title>
+<meta name="description" content="Tower defense en français : pose des gemmes au hasard, garde la meilleure et construis ton labyrinthe avec les autres.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Labygemmes">
+<meta property="og:description" content="Cinq gemmes au hasard, une seule à garder. Les autres deviennent ton labyrinthe.">
+<meta property="og:image" content="https://tomtommusic.github.io/imposteur/apercu-labygemmes.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un labyrinthe de gemmes et de roches traversé par des monstres">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée jeux">
+<meta name="theme-color" content="#16323a">
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(figtree.woff2) format("woff2");font-display:swap}
+:root{--g:#16323a;--p:#21464f;--t:#fff6e0;--e:#17202a;--o:#ffd02e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--g)}
+body{color:var(--t);color-scheme:dark;font:600 15px/1.35 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.ti{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}p{margin:0}
+button{font:800 15px/1.15 Figtree,sans-serif;color:var(--t);background:var(--p);border:3px solid var(--t);border-radius:13px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button.or{background:var(--o);color:var(--e);border-color:var(--e)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--t);color:var(--e)}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+svg{display:block}
+/* accueil */
+#menu{max-width:980px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));display:grid;gap:22px}
+#menu a{color:inherit;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;justify-self:start}
+#menu h1{font-size:clamp(50px,15vw,104px);text-align:center}#menu h2{font-size:27px;margin-bottom:10px}
+#demo{width:min(100%,560px);margin:auto;border:4px solid var(--e);border-radius:18px;display:block}
+#jouer{display:grid;gap:10px;max-width:480px;width:100%;margin:auto}#jouer button{min-height:58px;font-size:19px}
+#dif{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#dif button{min-height:48px;font-size:16px}
+.deux{display:grid;gap:26px}@media(min-width:760px){.deux{grid-template-columns:1fr 1fr}}
+.deux ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.gl{display:grid;gap:8px}.gl>div{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center}.gl b{display:block;font-size:17px}.gl svg{width:42px}
+/* jeu */
+#jeu{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+#hud{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}#hud span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#hud svg{width:20px;height:20px}#hud button{min-height:40px;padding:4px 10px}#hud .e{flex:1}
+#pl{display:grid;place-items:center;min-height:0;overflow:hidden}#cv{display:block;touch-action:none;border-radius:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pan{background:var(--p);border-top:4px solid var(--e);padding:8px 10px 10px;height:clamp(150px,26dvh,196px);overflow:auto;display:grid;align-content:start;gap:7px}
+#pan .ti{font-size:21px}.li{display:flex;gap:7px;flex-wrap:wrap}.li>button{flex:1 1 auto}.tete{display:flex;gap:9px;align-items:center}.tete svg{width:42px;flex:none}.tete p{font-size:14px;line-height:1.3}
+.cinq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.cinq button{padding:2px;display:grid;place-items:center;min-height:46px;background:#cdbb95;border-color:var(--e)}.cinq svg{width:38px;height:40px}.cinq button[aria-pressed=true]{background:#fff;outline:3px solid var(--o)}
+@media(min-width:760px) and (min-aspect-ratio:1/1){#jeu{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}#hud{grid-column:1/-1}#pan{height:auto;border-top:0;border-left:4px solid var(--e);padding:16px;gap:12px}#pan .ti{font-size:27px}.tete p{font-size:16px}}
+dialog{border:4px solid var(--e);border-radius:20px;background:var(--p);color:var(--t);width:min(560px,calc(100% - 24px));max-height:88vh;padding:18px;overflow:auto}dialog::backdrop{background:#0b1a1fcc}dialog h2{font-size:32px;margin-bottom:10px}
+#db{display:grid;gap:12px}.rc{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;border-top:2px solid #ffffff2e;padding-top:10px}.rc:first-child{border:0;padding:0}.rc>svg{width:46px}.rc b{font-size:17px}.ing{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.ing span{display:inline-flex;align-items:center;gap:3px;background:#cdbb95;color:var(--e);border:2px solid var(--e);border-radius:10px;padding:1px 8px 1px 3px;font-size:13px;font-weight:800}.ing svg{width:28px}.ing .ok{background:#fff;outline:2px solid var(--o)}
+#dx{display:grid;gap:8px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <a href="./#jeuxvideo">Tous les jeux</a>
+  <h1>Labygemmes</h1>
+  <canvas id="demo" role="img" aria-label="Aperçu d'un labyrinthe de gemmes"></canvas>
+  <div id="jouer"><button class="or" id="cont" hidden></button><div id="dif" role="group" aria-label="Difficulté"><button data-d="facile">Facile</button><button data-d="normal">Normal</button><button data-d="difficile">Difficile</button></div><button class="or" id="neuf">Nouvelle partie</button><p id="rec" style="text-align:center"></p></div>
+  <div class="deux"><section><h2>Comment jouer</h2><ol><li>À chaque vague, pose cinq gemmes. Leur sorte et leur qualité sont tirées au hasard.</li><li>Garde-en une seule. Les quatre autres deviennent des roches : c'est ton labyrinthe.</li><li>Les monstres doivent toucher les étapes 1 à 5 dans l'ordre avant de sortir. Fais-les passer et repasser devant tes gemmes !</li><li>Deux gemmes identiques posées ensemble peuvent fusionner en une meilleure.</li><li>Trois bonnes gemmes, même gardées depuis longtemps, forment une tour spéciale.</li><li>Dépense ton or à l'atelier pour tirer de meilleures gemmes, ou renforce tes tours spéciales.</li><li>Tu peux retirer une roche mal placée avant une vague. Survis à 30 vagues !</li></ol></section>
+  <section><h2>Les gemmes</h2><div class="gl" id="gl"></div></section></div>
+  <section><h2>Les tours spéciales</h2><div class="gl" id="sl" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px"></div></section>
+</main>
+<main id="jeu" hidden>
+  <div id="hud"><button id="men" aria-label="Menu">☰</button><span id="hv"></span><span><svg viewBox="0 0 20 20"><path d="M10 18C-4 8 4-1 10 5 16-1 24 8 10 18Z" fill="#ff6b78" stroke="#17202a" stroke-width="1.500"/></svg><i id="hc" style="font-style:normal"></i></span><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#ffd02e" stroke="#17202a" stroke-width="1.500"/><circle cx="10" cy="10" r="4.500" fill="none" stroke="#17202a" stroke-width="1.300"/></svg><i id="ho" style="font-style:normal"></i></span><span class="e"></span><button id="vit" aria-label="Vitesse"></button><button id="pau" aria-label="Pause">❚❚</button></div>
+  <div id="pl"><canvas id="cv" aria-label="Plateau de jeu"></canvas></div>
+  <div id="pan" aria-live="polite"></div>
+</main>
+<dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div id="dx"></div></dialog>
+<script src="laby-moteur.js"></script>
+<script src="laby-dessin.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),CLE='labygemmes-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let M={diff:'normal',g:null,best:{},vit:1,son:true},sel=null,cib=null,ap=null,pause=false,fx=[],stat=null,T=24,dpr=1,chem=null,info=null,dern=0,acc=0,plays=false,secoue=0;
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&typeof s=='object')M={...M,...s}}catch{}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(M,(k,v)=>k=='sim'?undefined:v))}catch{}};
+// Accord : un rubis pur, une opale pure.
+const qual=(k,q)=>['rubis','saphir','diamant'].includes(k)?['ébréché','fendu','normal','pur','parfait'][q-1]:QUAL[q-1].toLowerCase();
+const nom=t=>t.k=='roche'?'Roche':t.spe?RECETTE[t.k].n:`${GEMME[t.k].n} ${qual(t.k,t.q)}`;
+const f1=n=>n>=100?String(Math.round(n)):n.toFixed(1).replace('.',',').replace(',0','');
+/* ---------- son ---------- */
+let ac=null;const note=(f,d=.1,at=0,ty='triangle',v=.12)=>{if(!M.son||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+at+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+d)}catch{}};
+const accord=(...L)=>L.forEach((f,i)=>note(f,.22,i*.08));
+addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch{}});
+/* ---------- accueil ---------- */
+const ingr=(g,r)=>`<div class="ing">${RECETTE[r].i.map(([k,q])=>`<span class="${g&&g.tours.some(t=>t.k==k&&t.q>=q)?'ok':''}">${gemmeSVG(k,q)}${GEMME[k].n}${q>1?' '+qual(k,q):''}</span>`).join('')}</div>`;
+const fiche=(g,r)=>`<div class="rc">${gemmeSVG(r,0,1)}<div><b>${RECETTE[r].n}</b><br>${RECETTE[r].t}</div>${ingr(g,r)}</div>`;
+$('gl').innerHTML=TYPES.map(k=>`<div>${gemmeSVG(k)}<p><b>${GEMME[k].n}</b>${GEMME[k].t}</p></div>`).join('');$('sl').innerHTML=Object.keys(RECETTE).map(r=>fiche(null,r)).join('');$('sl').querySelectorAll('.rc').forEach(x=>x.style.cssText='display:grid;border:0;padding:0;align-content:start');
+function accueil(){plays=false;$('jeu').hidden=true;$('menu').hidden=false;for(const b of $('dif').children)b.setAttribute('aria-pressed',b.dataset.d==M.diff);const g=M.g;$('cont').hidden=!g||!!g.fin;if(g)$('cont').textContent=`Continuer : vague ${g.vague}`;
+ const b=M.best[M.diff];$('rec').textContent=b?`Record en ${M.diff} : vague ${b}${b>FIN?', victoire et plus !':''}`:'';demo();scrollTo(0,0)}
+$('dif').onclick=e=>{const b=e.target.closest('[data-d]');if(b){M.diff=b.dataset.d;sauver();accueil()}};
+$('neuf').onclick=()=>{const go=()=>{M.g=nouvelle(M.diff);lancer()};M.g&&!M.g.fin&&M.g.vague>1?ouvrir('Recommencer ?','<p>Ta partie en cours sera perdue.</p>',[['Nouvelle partie',go,1],['Annuler']]):go()};
+$('cont').onclick=()=>lancer();
+const demo=()=>demoLaby($('demo'));
+/* ---------- plateau ---------- */
+const cv=$('cv'),C=cv.getContext('2d'),fond=document.createElement('canvas');
+function taille(){if(!plays)return;const r=$('pl').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);const t=Math.max(12,Math.floor(Math.min(r.width/LX,r.height/LY)*dpr));T=t;cv.width=fond.width=t*LX;cv.height=fond.height=t*LY;cv.style.width=t*LX/dpr+'px';cv.style.height=t*LY/dpr+'px';stat=null}
+const obs=new ResizeObserver(taille);obs.observe($('pl'));
+const ce=n=>(n+.5)*T;
+function refaire(){const g=M.g,m=murs(g);chem={C:champs(m),m};chem.L=trace(chem.C,m);chem.n=longueur(chem.C);stat=null}
+function ligne(c,L,col,l,d){c.beginPath();L.forEach(([x,y],i)=>i?c.lineTo(ce(x),ce(y)):c.moveTo(ce(x),ce(y)));c.setLineDash(d.map(v=>v*T));c.lineWidth=l*T;c.strokeStyle=col;c.lineCap=c.lineJoin='round';c.stroke();c.setLineDash([])}
+function fondCV(){const c=fond.getContext('2d'),g=M.g;for(let y=0;y<LY;y++)for(let x=0;x<LX;x++){c.fillStyle=(x+y)%2?'#c6b38b':'#cdbb95';c.fillRect(x*T,y*T,T+1,T+1)}ligne(c,chem.L,'#5f4a1e',.1,[.02,.34]);
+ ETAPES.forEach(([x,y],i)=>{const a=ce(x),b=ce(y),f=i==ETAPES.length-1;c.beginPath();c.arc(a,b,T*.42,0,7);c.fillStyle=i==0?'#17202a':f?'#ffd02e':'#fff6e0';c.fill();c.lineWidth=T*.07;c.strokeStyle=ENC;c.stroke();c.fillStyle=i==0?'#fff6e0':ENC;c.font=`${T*.52}px "Lilita One",sans-serif`;c.textAlign='center';c.textBaseline='middle';if(i==0||f){c.beginPath();c.moveTo(a-T*.16,b-T*.18);c.lineTo(a+T*.22,b);c.lineTo(a-T*.16,b+T*.18);c.closePath();c.fill()}else c.fillText(i,a,b+T*.03)});
+ for(const t of[...g.tours].sort((a,b)=>a.y-b.y))if(t.k=='roche')rocheCV(c,t.id,ce(t.x),ce(t.y),T);else{if(t.neuf){c.fillStyle='#fff6e0';c.fillRect(t.x*T+T*.04,t.y*T+T*.04,T*.92,T*.92);c.lineWidth=T*.06;c.strokeStyle='#d98200';c.strokeRect(t.x*T+T*.06,t.y*T+T*.06,T*.88,T*.88)}gemmeCV(c,t.k,t.q,ce(t.x),ce(t.y),T,t.spe)}
+ stat=1}
+function dessiner(now){const g=M.g;if(!stat)fondCV();C.setTransform(1,0,0,1,0,0);if(secoue>0){secoue-=.02;C.translate((Math.random()-.5)*T*.2,(Math.random()-.5)*T*.2)}C.drawImage(fond,0,0);
+ const t=sel&&g.tours.find(t=>t.id==sel);if(t){C.lineWidth=T*.1;C.strokeStyle='#17202a';C.strokeRect(t.x*T,t.y*T,T,T);const s=stats(t);if(s){for(const r of[s.r,s.aura?s.ray:0])if(r){C.beginPath();C.arc(ce(t.x),ce(t.y),r*T,0,7);C.fillStyle='#ffffff2e';C.fill();C.lineWidth=T*.06;C.strokeStyle=r==s.r?'#17202a':'#b3126c';C.stroke()}}}
+ if(cib){if(ap&&ap.L){ligne(C,ap.L,'#0a6f78',.13,[.02,.3])}C.fillStyle=ap&&ap.L?'#0a6f78aa':'#c8321faa';C.fillRect(cib[0]*T,cib[1]*T,T,T);C.lineWidth=T*.09;C.strokeStyle='#fff';C.strokeRect(cib[0]*T+T*.04,cib[1]*T+T*.04,T*.92,T*.92);if(!(ap&&ap.L)){C.beginPath();C.moveTo((cib[0]+.25)*T,(cib[1]+.25)*T);C.lineTo((cib[0]+.75)*T,(cib[1]+.75)*T);C.moveTo((cib[0]+.75)*T,(cib[1]+.25)*T);C.lineTo((cib[0]+.25)*T,(cib[1]+.75)*T);C.stroke()}}
+ if(g.sim){const S=g.sim;for(const e of[...S.E].sort((a,b)=>a.y-b.y)){const x=ce(e.x),y=ce(e.y);monstreCV(C,S.k,x,y,T,now/1000+e.ph,e.dir||1,e.lent>0,e.tp>0);const w=S.k=='boss'?T*1.3:T*.62,h=T*.11,Y=y-T*(S.k=='boss'?.98:.5);C.fillStyle=ENC;C.fillRect(x-w/2-1,Y-1,w+2,h+2);C.fillStyle='#fff';C.fillRect(x-w/2,Y,w*Math.max(0,e.pv/e.max),h)}}
+ const keep=[];for(const f of fx){const a=(now-f.t)/f.d;if(a>=1)continue;keep.push(f);C.globalAlpha=1-a*.7;if(f.k=='tir'){const x=f.x+(f.X-f.x)*Math.min(1,a*1.6),y=f.y+(f.Y-f.y)*Math.min(1,a*1.6);C.beginPath();C.moveTo(ce(f.x+(f.X-f.x)*Math.max(0,a*1.6-.45)),ce(f.y+(f.Y-f.y)*Math.max(0,a*1.6-.45)));C.lineTo(ce(x),ce(y));C.lineWidth=T*(f.c?.2:.13);C.strokeStyle=ENC;C.lineCap='round';C.stroke();C.lineWidth=T*(f.c?.12:.07);C.strokeStyle=GEO[f.g].l;C.stroke()}
+  else if(f.k=='zone'){C.beginPath();C.arc(ce(f.x),ce(f.y),f.r*T*(.4+a*.6),0,7);C.lineWidth=T*.09;C.strokeStyle=GEO[f.g].c;C.stroke()}
+  else if(f.k=='mort'){for(let i=0;i<5;i++){const n=i*1.256+f.x;C.beginPath();C.arc(ce(f.x)+Math.cos(n)*T*a*.6,ce(f.y)+Math.sin(n)*T*a*.6,T*.09*(1-a),0,7);C.fillStyle='#fff6e0';C.fill()}}
+  else{C.globalAlpha=1-a;C.font=`${T*.7}px "Lilita One",sans-serif`;C.textAlign='center';C.lineWidth=T*.14;C.strokeStyle=ENC;C.strokeText(f.s,ce(f.x),ce(f.y)-a*T);C.fillStyle=f.c;C.fillText(f.s,ce(f.x),ce(f.y)-a*T)}}
+ C.globalAlpha=1;fx=keep}
+function evenements(now){const S=M.g.sim;if(!S)return;const L=S.ev;S.ev=[];for(const e of L){if(e[0]=='tir'){if(fx.length<160)fx.push({k:'tir',x:e[1],y:e[2],X:e[3],Y:e[4],g:e[5],c:e[6],t:now,d:170})}else if(e[0]=='zone'){if(fx.length<160)fx.push({k:'zone',x:e[1],y:e[2],r:e[3],g:e[4],t:now,d:260})}else if(e[0]=='mort'){fx.push({k:'mort',x:e[1],y:e[2],t:now,d:320});if(e[4]>=10)fx.push({k:'txt',s:'+'+e[4],c:'#ffd02e',x:e[1],y:e[2],t:now,d:1400})}else{fx.push({k:'txt',s:'−'+e[3],c:'#ff8a94',x:Math.min(e[1],LX-2),y:e[2]-.5,t:now,d:1100});secoue=.2;note(130,.25,0,'square',.07);try{navigator.vibrate?.(60)}catch{}}}}
+/* ---------- boucle ---------- */
+const PAS=1/60;
+function boucle(now){if(!plays)return;requestAnimationFrame(boucle);const g=M.g,dt=Math.min(.1,(now-dern)/1000);dern=now;
+ if(g.phase=='vague'&&!pause&&!$('dlg').open){acc+=dt*M.vit;let n=0;while(acc>=PAS&&g.phase=='vague'&&n++<40){acc-=PAS;pas(g,PAS);evenements(now)}if(acc>PAS*40)acc=0;hud();if(g.phase!='vague')finVague()}
+ dessiner(now)}
+function finVague(){const g=M.g;fx=fx.filter(f=>f.k=='txt');sel=cib=ap=null;refaire();const at=g.fin=='gagne'?FIN+1:g.vague;if(at>(M.best[g.diff]||0))M.best[g.diff]=at;sauver();hud();panneau();
+ if(g.fin=='perdu'){accord(330,262,196);ouvrir('Les gemmes sont tombées',bilan(g),[['Rejouer',()=>{M.g=nouvelle(g.diff);lancer()},1],['Retour au menu',accueil]],1)}
+ else if(g.fin=='gagne'){accord(523,659,784,1047);ouvrir('Victoire !',`<p>Tu as survécu aux ${FIN} vagues !</p>`+bilan(g),[['Continuer sans fin',()=>{continuer(g);sauver();hud();panneau()},1],['Retour au menu',accueil]],1)}else note(660,.15)}
+function bilan(g){const L=g.tours.filter(t=>t.deg).sort((a,b)=>b.deg-a.deg).slice(0,3);return`<p>Vague atteinte : <b>${g.vague}</b>. Monstres éliminés : <b>${g.tues}</b>. Labyrinthe : <b>${Math.round(chem.n)} cases</b>.</p>${L.length?`<h2 style="font-size:22px;margin:4px 0">Tes meilleures tours</h2><div class="gl">${L.map(t=>`<div>${gemmeSVG(t.k,t.q,t.spe)}<p><b>${nom(t)}</b>${Math.round(t.deg).toLocaleString('fr-CA')} de dégâts</p></div>`).join('')}</div>`:''}`}
+/* ---------- panneau ---------- */
+function hud(){const g=M.g;$('hv').textContent=`Vague ${g.vague}${g.sansfin?'':'/'+FIN}`;$('hc').textContent=g.vies;$('ho').textContent=g.or;$('vit').textContent='×'+M.vit;$('pau').textContent=pause?'▶':'❚❚';$('pau').disabled=g.phase!='vague'}
+const bt=(id,t,c='',d='')=>`<button data-a="${id}" class="${c}" ${d}>${t}</button>`;
+const atel=g=>{const p=prixAtelier(g);return bt('atelier',p==null?'Atelier au maximum':`Atelier ${g.atelier+1} : ${p} or`,'',p==null||g.or<p?'disabled':'')};
+function desc(t){const s=stats(t),b=t.spe?RECETTE[t.k]:GEMME[t.k];return`<div class="tete">${gemmeSVG(t.k,t.q,t.spe)}<div><p class="ti">${nom(t)}</p><p>${b.t}<br>Dégâts ${f1(s.d)}, ${f1(s.v)} tirs/s, portée ${f1(s.r)}${s.poison?`, poison ${f1(s.poison)}/s`:''}${s.lent?`, ralentit ${Math.round(s.lent*100)} %`:''}${s.aura?`, vitesse +${Math.round(s.aura*100)} % autour`:''}</p></div></div>`}
+function panneau(){const g=M.g,t=sel&&g.tours.find(t=>t.id==sel);let h='';const N=g.tours.filter(t=>t.neuf),R=t?recettes(g,t):[],rb=R.map(([r])=>bt('rec:'+r,`Créer ${RECETTE[r].n}`,'or')).join('');
+ if(g.phase=='pose'){
+  if(cib)h=ap&&ap.L?`<p class="ti">Poser ici ?</p><p>Chemin : ${Math.round(chem.n)} → <b>${Math.round(ap.n)} cases</b></p><div class="li">${bt('poser','Poser une gemme','or')}</div>`:`<p class="ti">Impossible ici</p><p>${ap?.m||'Ça bloquerait le chemin des monstres.'}</p>`;
+  else if(t&&t.k=='roche')h=`<p class="ti">Roche</p><p>Elle fait partie de ton labyrinthe.</p><div class="li">${bt('retirer','Retirer la roche')}</div>`;
+  else if(t&&!t.neuf)h=desc(t)+`<div class="li">${rb}${renf(g,t)}</div>`;
+  else{const k=typeVague(g.vague),m=MONSTRE[k];h=`<p class="ti">Pose ${g.reste} gemme${g.reste>1?'s':''}</p><p>${g.reste==5&&g.dernier?`+${g.dernier.or} or. `:''}Prochaine vague : <b>${m.n}</b>${{volant:', ils volent par-dessus tout !',blinde:', le poison perce leur armure.',rapide:', très rapides.',essaim:', très nombreuses.',boss:', un boss !'}[k]||'.'} Chemin : ${Math.round(chem.n)} cases.</p><div class="li">${atel(g)}${bt('livre','Recettes')}</div>`}}
+ else if(g.phase=='choix'){h=t&&t.neuf?'':`<p class="ti">Garde une seule gemme</p>`;h+=`<div class="cinq">${N.map(u=>`<button data-a="voir:${u.id}" aria-pressed="${u.id==sel}" aria-label="${nom(u)}">${gemmeSVG(u.k,u.q)}</button>`).join('')}</div>`;
+  if(t&&t.neuf){const j=jumelles(g,t);h=h+`<div class="li">${bt('garder','Garder','or')}${j>=2&&t.q<5?bt('fusion:2',`Fusionner en ${qual(t.k,t.q+1)}`,'or'):''}${j>=4&&t.q<4?bt('fusion:4',`Fusionner en ${qual(t.k,t.q+2)}`,'or'):''}${rb}</div>`+desc(t)}
+  else if(t&&t.k!='roche')h+=desc(t)+(rb?`<div class="li">${rb}</div>`:'');else h+=`<p>Touche une gemme pour voir ses pouvoirs. Les autres deviendront des roches.</p><div class="li">${atel(g)}${bt('livre','Recettes')}</div>`}
+ else if(t)h=t.k=='roche'?'<p class="ti">Roche</p>':desc(t)+`<div class="li">${renf(g,t)}</div>`;
+ else{const m=MONSTRE[typeVague(g.vague)];h=`<p class="ti">${m.n}</p><p>Vague ${g.vague} en cours. Touche une tour pour voir sa portée.</p><div class="li">${atel(g)}${bt('livre','Recettes')}</div>`}
+ $('pan').innerHTML=h;$('pan').scrollTop=0}
+const renf=(g,t)=>{if(!t.spe)return'';const p=prixTour(t);return p==null?bt('x','Puissance maximale','','disabled'):bt('renf',`Renforcer : ${p} or`,'',g.or<p?'disabled':'')};
+$('pan').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,v]=b.dataset.a.split(':');action(a,v)};
+function apres(ok){if(ok){accord(523,784);const g=M.g;fx.push({k:'txt',s:nom(ok)+' !',c:'#fff',x:Math.min(LX-4,Math.max(3,ok.x)),y:ok.y-.4,t:performance.now(),d:1500})}sel=null;cib=ap=null;refaire();sauver();hud();panneau()}
+function action(a,v){const g=M.g;
+ if(a=='poser'&&cib){const t=poser(g,...cib);if(t){note(300+t.q*110,.12);if(t.q>=3)accord(660,880);cib=ap=null;refaire();sauver();panneau();hud()}}
+ else if(a=='voir'){sel=sel==v?null:+v;panneau()}else if(a=='garder')apres(garder(g,sel));else if(a=='fusion')apres(fusionner(g,sel,+v));else if(a=='rec')apres(creer(g,sel,v));
+ else if(a=='retirer'){retirer(g,sel);note(180,.12);sel=null;refaire();sauver();panneau()}
+ else if(a=='atelier'){if(ameliorer(g)){accord(440,554,659);sauver();hud();panneau()}}else if(a=='renf'){if(renforcer(g,sel)){const x=g.sim?.S.find(x=>x.t.id==sel);if(x)x.s=stats(x.t);accord(440,659);stat=null;sauver();hud();panneau()}}
+ else if(a=='livre')ouvrir('Recettes',`<p>Chaque ingrédient doit avoir au moins la qualité demandée. Ceux que tu possèdes sont en blanc.</p>`+Object.keys(RECETTE).map(r=>fiche(g,r)).join('')+chances(g),[['Fermer',null,1]])}
+const chances=g=>`<h2 style="font-size:24px;margin:8px 0 0">Tes chances, atelier ${g.atelier}</h2><p>${CHANCE[g.atelier].map((p,i)=>p?`${QUAL[i]} ${p} %`:'').filter(Boolean).join(', ')}</p>${CHANCE[g.atelier+1]?`<p>Au prochain niveau : ${CHANCE[g.atelier+1].map((p,i)=>p?`${QUAL[i]} ${p} %`:'').filter(Boolean).join(', ')}</p>`:''}`;
+/* ---------- toucher le plateau ---------- */
+let survol=false;
+const case_=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*LX),Math.floor((e.clientY-r.top)/r.height*LY)]};
+function viser(x,y){const g=M.g;cib=[x,y];if(FIXE.has(K1(x,y))){ap={m:'Cette étape doit rester libre.'};return}const C1=peutPoser(g,x,y);if(!C1){ap={};return}const m=murs(g);m[K1(x,y)]=1;ap={L:trace(C1,m),n:longueur(C1)}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button)return;const g=M.g,[x,y]=case_(e);if(x<0||y<0||x>=LX||y>=LY)return;const t=tour(g,x,y);
+ if(t){cib=ap=null;sel=sel==t.id?null:t.id;return panneau()}
+ if(g.phase!='pose'){sel=null;return panneau()}sel=null;survol=e.pointerType=='mouse';const deja=cib&&cib[0]==x&&cib[1]==y;if((deja||e.pointerType=='mouse')&&(viser(x,y),ap&&ap.L))return action('poser');viser(x,y);panneau()});
+cv.addEventListener('pointermove',e=>{const g=M.g;if(e.pointerType!='mouse'&&!(e.buttons&1)||!g||g.phase!='pose')return;const[x,y]=case_(e);if(x<0||y<0||x>=LX||y>=LY||tour(g,x,y)){if(cib&&survol){cib=ap=null;panneau()}return}if(cib&&cib[0]==x&&cib[1]==y)return;if(e.pointerType=='mouse'&&sel)return;sel=null;survol=e.pointerType=='mouse';viser(x,y);panneau()});
+cv.addEventListener('pointerleave',e=>{if(survol&&cib){cib=ap=null;panneau()}});cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* ---------- commandes ---------- */
+$('vit').onclick=()=>{M.vit={1:2,2:4,4:8,8:1}[M.vit]||1;sauver();hud()};$('pau').onclick=()=>{pause=!pause;hud()};
+$('men').onclick=()=>ouvrir('Pause','',[['Reprendre',null,1],['Recettes',()=>action('livre')],[M.son?'Couper le son':'Remettre le son',()=>{M.son=!M.son;sauver()}],['Sauvegarder et revenir au menu',accueil]]);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&plays&&M.g.phase=='vague'){pause=true;hud();sauver()}});
+addEventListener('keydown',e=>{if(!plays||$('dlg').open||e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;if(e.key==' '){e.preventDefault();$('pau').click()}else if(e.key=='Escape'){sel=cib=ap=null;panneau()}else if(e.key=='v')$('vit').click()});
+function ouvrir(t,h,B,dur){$('dt').textContent=t;$('db').innerHTML=h;$('dx').innerHTML='';for(const[x,f,o]of B){const b=document.createElement('button');b.textContent=x;if(o)b.className='or';b.onclick=()=>{$('dlg').close();f?.()};$('dx').append(b)}$('dlg').oncancel=dur?e=>e.preventDefault():null;$('dlg').showModal();$('dlg').scrollTop=0}
+function lancer(){const g=M.g;$('menu').hidden=true;$('jeu').hidden=false;sel=cib=ap=null;pause=false;fx=[];if(g.phase=='vague'&&!g.sim)preparer(g);plays=true;refaire();taille();hud();panneau();sauver();dern=performance.now();acc=0;requestAnimationFrame(boucle);document.fonts?.load('20px "Lilita One"').then(()=>stat=null)}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});addEventListener('resize',()=>{if(!plays)demo()});
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+accueil();
+}
+</script>
+</body>
+</html>
