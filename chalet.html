@@ -47,7 +47,8 @@ button.or{background:var(--o);color:var(--n);border-color:var(--n)}button:disabl
 /* jeu */
 #jeu{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 #hud{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}#hud span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#hud svg{width:20px;height:20px}#hud button{min-height:40px;padding:4px 10px}#hud .e{flex:1}
-#pl{display:grid;place-items:center;min-height:0;overflow:hidden}#cv{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pl{display:grid;place-items:center;min-height:0;overflow:hidden;position:relative}#nav{position:absolute;left:6px;top:6px;right:6px;display:flex;gap:5px;pointer-events:none}#nav button{pointer-events:auto;min-height:44px;min-width:44px;padding:2px 8px;font-size:15px}#nav small{display:block;font:800 11px/1 Figtree,sans-serif}
+#cartes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cartes button{min-height:52px}#zones{display:grid;gap:8px}#mini{width:min(100%,330px);margin:auto;display:block;border:4px solid var(--n);border-radius:10px;cursor:pointer;touch-action:manipulation}#zb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#zb button{padding:4px 0}#cv{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pan{background:var(--b);color:var(--n);border-top:4px solid var(--n);padding:7px 8px 8px;height:clamp(158px,27dvh,204px);overflow:auto;display:grid;align-content:start;gap:7px}
 #pan .ti{font-size:17px}.li{display:flex;gap:6px;flex-wrap:wrap}.li>button{flex:1 1 auto}
 .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.pal button{padding:3px 0 2px;display:grid;justify-items:center;gap:1px;background:#fff9ea;color:var(--n);border-color:var(--n);min-height:58px;font-size:14px}.pal svg{width:32px;height:32px}.pal button[aria-pressed=true]{background:var(--o);box-shadow:0 0 0 3px var(--r)}.pal .cher{opacity:.5}
@@ -63,13 +64,13 @@ dialog{border:4px solid var(--n);border-radius:12px;background:var(--b);color:va
   <a href="./#jeuxvideo">Tous les jeux</a>
   <h1>Pas touche au&nbsp;chalet&nbsp;!</h1>
   <canvas id="demo" role="img" aria-label="Aperçu : des bêtes dans un labyrinthe de patentes"></canvas>
-  <div id="jouer"><button class="or" id="cont" hidden></button><h2 style="margin:0">Choisis ton équipe</h2><div class="eqs" id="eqs" role="group" aria-label="Équipe"></div><div id="dif" role="group" aria-label="Difficulté"><button data-d="facile">Facile</button><button data-d="normal">Normal</button><button data-d="difficile">Difficile</button></div><button class="or" id="neuf">Nouvelle partie</button><p id="rec" style="text-align:center"></p></div>
-  <div class="deux"><section class="bo"><h2>Comment jouer</h2><ol><li>Les bêtes entrent par le trou de la clôture et foncent vers le garde-manger. Repousse-les avant qu'elles y arrivent.</li><li>Choisis une patente en bas, puis touche le terrain. Avec les clôtures, tu peux glisser ton doigt pour en poser plusieurs.</li><li>Allonge leur trajet ! Tout ce que tu poses bloque le passage, mais il doit toujours rester un chemin.</li><li>Une patente peut remplacer une clôture déjà posée.</li><li>Touche une patente pour l'améliorer ou la vendre. Avant la vague, « Annuler » te rend tout ton argent.</li><li>Un deuxième trou s'ouvre à la vague 11, un troisième à la vague 21. À chaque fois, une nouvelle équipe vient t'aider.</li><li>Tiens 30 vagues, et prépare-toi pour les ours.</li></ol></section>
+  <div id="jouer"><button class="or" id="cont" hidden></button><h2 style="margin:0">Choisis ta carte</h2><div id="cartes" role="group" aria-label="Carte"><button data-c="chalet">Autour du chalet</button><button data-c="foret">La grande forêt</button></div><p id="cd"></p><div id="zones" hidden><canvas id="mini" aria-hidden="true"></canvas><div id="zb" role="group" aria-label="Tes clairières"></div></div><h2 style="margin:0">Choisis ton équipe</h2><div class="eqs" id="eqs" role="group" aria-label="Équipe"></div><div id="dif" role="group" aria-label="Difficulté"><button data-d="facile">Facile</button><button data-d="normal">Normal</button><button data-d="difficile">Difficile</button></div><button class="or" id="neuf">Nouvelle partie</button><p id="rec" style="text-align:center"></p></div>
+  <div class="deux"><section class="bo"><h2>Comment jouer</h2><ol><li>Les bêtes entrent par le trou de la clôture et foncent vers le garde-manger. Repousse-les avant qu'elles y arrivent.</li><li>Choisis une patente en bas, puis touche le terrain. Avec les clôtures, tu peux glisser ton doigt pour en poser plusieurs.</li><li>Allonge leur trajet ! Tout ce que tu poses bloque le passage, mais il doit toujours rester un chemin.</li><li>Une patente peut remplacer une clôture déjà posée.</li><li>Touche une patente pour l'améliorer ou la vendre. Avant la vague, « Annuler » te rend tout ton argent.</li><li>Un deuxième trou s'ouvre à la vague 11, un troisième à la vague 21. À chaque fois, une nouvelle équipe vient t'aider.</li><li>Tiens 30 vagues, et prépare-toi pour les ours.</li><li>Dans la grande forêt, les bêtes traversent plusieurs clairières. Celles qui sortent de la tienne arrivent chez le suivant. Pince pour zoomer, ou touche un numéro pour voir une clairière.</li></ol></section>
   <section class="bo"><h2>Les bêtes</h2><div class="gl" id="bl"></div></section></div>
 </div></main>
 <main id="jeu" hidden>
   <div id="hud"><button id="men" aria-label="Menu">☰</button><span id="hv"></span><span><svg viewBox="0 0 20 20" role="img" aria-label="Provisions"><path d="M4 6h12v11q-6 2-12 0Z" fill="#e2483d" stroke="#1d1a17" stroke-width="1.500"/><path d="M3 2h14v4H3Z" fill="#fff3d6" stroke="#1d1a17" stroke-width="1.500"/></svg><i id="hc" style="font-style:normal"></i></span><span><svg viewBox="0 0 20 20" role="img" aria-label="Sous"><circle cx="10" cy="10" r="8" fill="#ffd66b" stroke="#1d1a17" stroke-width="1.500"/><path d="M10 5v10" stroke="#1d1a17" stroke-width="2"/></svg><i id="ho" style="font-style:normal"></i></span><span class="e"></span><button id="vit" aria-label="Vitesse"></button><button id="pau" aria-label="Pause">❚❚</button></div>
-  <div id="pl"><canvas id="cv" aria-label="Terrain de jeu"></canvas></div>
+  <div id="pl"><canvas id="cv" aria-label="Terrain de jeu"></canvas><div id="nav" role="group" aria-label="Voir une clairière" hidden></div></div>
   <div id="pan"></div>
 </main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div id="dx"></div></dialog>
@@ -78,7 +79,7 @@ dialog{border:4px solid var(--n);border-radius:12px;background:var(--b);color:va
 <script>
 {
 const $=i=>document.getElementById(i),CLE='chalet-v1';
-let M={diff:'normal',eq:'brico',g:null,best:{},vit:1,son:true},outil='cloture',sel=null,vis=null,pause=false,fx=[],fond_=0,T=24,dpr=1,rt=null,dern=0,acc=0,plays=false,secoue=0,msg='',geste=null;
+let M={diff:'normal',eq:'brico',ou:'chalet',mes:[1],g:null,best:{},vit:1,son:true},outil='cloture',sel=null,vis=null,pause=false,fx=[],fond_=0,T=24,dpr=1,rt=null,dern=0,acc=0,plays=false,secoue=0,msg='',geste=null;
 try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&typeof s=='object')M={...M,...s}}catch{}
 // Pendant une vague, la sauvegarde reste celle du début de la vague.
 let copie=M.g;const sauver=()=>{const g=M.g;if(!g||!g.sim)copie=g&&JSON.parse(JSON.stringify(g));try{localStorage.setItem(CLE,JSON.stringify({...M,g:copie}))}catch{}};
@@ -89,25 +90,40 @@ addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.w
 /* ---------- accueil ---------- */
 const eqB=(L,p)=>L.map(e=>`<button data-e="${e}"${p?` aria-pressed="${e==p}"`:''}><span><b>${EQUIPE[e].n}</b><small>${EQUIPE[e].t}</small></span><i style="grid-column:1/-1">${EQUIPE[e].l.map(k=>svgI(k)).join('')}</i></button>`).join('');
 $('bl').innerHTML=Object.keys(BETE).map(k=>`<div>${svgI(k)}<p><b>${BETE[k].n}</b>${BETE[k].t||'Tranquilles, mais têtus.'}</p></div>`).join('');
-function accueil(){plays=false;M.g=copie;$('jeu').hidden=true;$('menu').hidden=false;$('eqs').innerHTML=eqB(Object.keys(EQUIPE),M.eq);for(const b of $('dif').children)b.setAttribute('aria-pressed',b.dataset.d==M.diff);const g=M.g;$('cont').hidden=!g||!!g.fin;if(g)$('cont').textContent=`Continuer : vague ${g.vague}`;const b=M.best[M.diff];$('rec').textContent=b?`Record en ${M.diff} : vague ${Math.min(b,DER)}${b>DER?', victoire !':''}`:'';demoChalet($('demo'))}
+const cleRec=(ou,d)=>(ou=='foret'?'foret-':'')+d;
+function accueil(){plays=false;M.g=copie;const F=M.ou=='foret';for(const b of $('cartes').children)b.setAttribute('aria-pressed',b.dataset.c==M.ou);$('cd').textContent=F?'Cinq clairières, cinq défenseurs. Touche celles que tu veux défendre : des robots prennent les autres.':'Un seul terrain, et tu le défends seul.';$('zones').hidden=!F;$('zb').innerHTML=CARTES.foret.zones.map((z,i)=>`<button data-z="${i+1}" aria-pressed="${M.mes.includes(i+1)}" aria-label="${z.n}">${i+1}</button>`).join('');$('jeu').hidden=true;$('menu').hidden=false;$('eqs').innerHTML=eqB(Object.keys(EQUIPE),M.eq);for(const b of $('dif').children)b.setAttribute('aria-pressed',b.dataset.d==M.diff);const g=M.g;$('cont').hidden=!g||!!g.fin;if(g)$('cont').textContent=`Continuer : ${g.carte=='foret'?'la forêt':'le chalet'}, vague ${g.vague}`;const b=M.best[cleRec(M.ou,M.diff)];$('rec').textContent=b?`Record en ${M.diff} : vague ${Math.min(b,DER)}${b>DER?', victoire !':''}`:'';demoChalet($('demo'));if(F)planForet($('mini'),M.mes)}
+$('cartes').onclick=e=>{const b=e.target.closest('[data-c]');if(b){M.ou=b.dataset.c;sauver();accueil()}};
+const bascule=z=>{const L=M.mes.includes(z)?M.mes.filter(x=>x!=z):[...M.mes,z].sort();if(L.length){M.mes=L;sauver();accueil()}else $('cd').textContent='Garde au moins une clairière pour toi !'};
+$('zb').onclick=e=>{const b=e.target.closest('[data-z]');if(b)bascule(+b.dataset.z)};
+$('mini').onclick=e=>{const q=e.target.getBoundingClientRect(),F=CARTES.foret,x=(e.clientX-q.left)/q.width*F.nx,y=(e.clientY-q.top)/q.height*F.ny,i=F.zones.findIndex(({r:[a,b,c,d]})=>x>=a&&x<=c+1&&y>=b&&y<=d+1);if(i>=0)bascule(i+1)};
 $('dif').onclick=e=>{const b=e.target.closest('[data-d]');if(b){M.diff=b.dataset.d;sauver();accueil()}};
 $('eqs').onclick=e=>{const b=e.target.closest('[data-e]');if(b){M.eq=b.dataset.e;sauver();accueil()}};
-$('neuf').onclick=()=>{const go=()=>{M.g=partie(M.diff,M.eq);lancer()};M.g&&!M.g.fin&&M.g.vague>1?ouvrir('Recommencer ?','<p>Ta partie en cours sera perdue.</p>',[['Nouvelle partie',go,1],['Annuler']]):go()};
+$('neuf').onclick=()=>{const go=()=>{M.g=partie(M.diff,M.eq,undefined,M.ou,M.mes);lancer()};M.g&&!M.g.fin&&M.g.vague>1?ouvrir('Recommencer ?','<p>Ta partie en cours sera perdue.</p>',[['Nouvelle partie',go,1],['Annuler']]):go()};
 $('cont').onclick=()=>lancer();
 /* ---------- plateau ---------- */
 const cv=$('cv'),C=cv.getContext('2d'),fond=document.createElement('canvas'),ce=n=>(n+.5)*T;
-function taille(){if(!plays)return;const r=$('pl').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);T=Math.max(12,Math.floor(Math.min(r.width/NX,r.height/NY)*dpr));cv.width=fond.width=T*NX;cv.height=fond.height=T*NY;cv.style.width=T*NX/dpr+'px';cv.style.height=T*NY/dpr+'px';fond_=0}
+// Caméra : le fond est dessiné une fois à l'échelle T, puis affiché avec un zoom z et un décalage (ox, oy).
+let cam={z:1,ox:0,oy:0},but=null,vue=null,cw=0,ch=0;const F_=()=>M.g.carte=='foret';
+function taille(){if(!plays)return;const r=$('pl').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);if(!r.width||!r.height)return;
+ if(F_()){T=Math.round(Math.min(78,38*dpr));cw=Math.round(r.width*dpr);ch=Math.round(r.height*dpr)}else{T=Math.max(12,Math.floor(Math.min(r.width/NX,r.height/NY)*dpr));cw=T*NX;ch=T*NY}
+ cv.width=cw;cv.height=ch;cv.style.width=cw/dpr+'px';cv.style.height=ch/dpr+'px';if(fond.width!=T*NX||fond.height!=T*NY){fond.width=T*NX;fond.height=T*NY}fond_=0;if(F_())voir(vue,1);else cam={z:1,ox:0,oy:0}}
+const HN=()=>F_()?54*dpr:0,zMin=()=>Math.min(cw/(NX*T),(ch-HN())/(NY*T)),zMax=()=>1.6;
+function borner(c){c.z=Math.max(zMin(),Math.min(zMax(),c.z));for(const[o,l,n,h]of[['ox',cw,NX,0],['oy',ch,NY,HN()]]){const W=n*T*c.z;c[o]=W<=l-h+1?(W-l-h)/2:Math.max(-T*c.z-h,Math.min(W-l+T*c.z,c[o]))}return c}
+// Cadre une clairière (ou toute la carte si z vaut null).
+function voir(z,net){vue=z;let c;if(!z)c={z:zMin(),ox:0,oy:0};else{const[a,b,d,e]=CARTE.zones[z-1].r,h=52*dpr,k=Math.min(cw/((d-a+2)*T),(ch-h)/((e-b+2)*T),zMax());c={z:k,ox:(a+d+1)/2*T*k-cw/2,oy:(b+e+1)/2*T*k-(ch+h)/2}}borner(c);if(net||matchMedia('(prefers-reduced-motion:reduce)').matches){cam=c;but=null}else but=c;nav()}
+function nav(){const N=$('nav');N.hidden=!F_();if(N.hidden)return;N.innerHTML=`<button data-n="0" aria-pressed="${!vue}">Carte</button>`+CARTE.zones.map((z,i)=>`<button data-n="${i+1}" aria-pressed="${vue==i+1}" aria-label="${z.n}">${i+1}${M.g.mes.includes(i+1)?'<small>Toi</small>':''}</button>`).join('')}
+$('nav').onclick=e=>{const b=e.target.closest('[data-n]');if(b)voir(+b.dataset.n||null)};
 new ResizeObserver(taille).observe($('pl'));
 function refaire(){const g=M.g,m=plan(g),D=distances(m),P=portes(g.vague);rt={L:P.map(p=>chemin(D,m,p)),n:Math.round(Math.min(...P.map(p=>D[KC(p.x,p.y)]))/10)};fond_=0}
 function ligne(c,L,col,l){c.beginPath();L.forEach(([x,y],i)=>i?c.lineTo(ce(x),ce(y)):c.moveTo(ce(x),ce(y)));c.setLineDash([.02*T,.33*T]);c.lineWidth=l*T;c.strokeStyle=col;c.lineCap=c.lineJoin='round';c.stroke();c.setLineDash([])}
-function fondCV(){const c=fond.getContext('2d'),g=M.g;pelouse(c,T);
+function fondCV(){const c=fond.getContext('2d'),g=M.g;if(F_())foretCV(c,T,g.mes);else{pelouse(c,T);
  // clôture du terrain et ses trous
- c.fillStyle='#7a5030';c.fillRect(0,0,T*NX,T*.16);c.fillRect(0,0,T*.16,T*NY);c.fillRect(T*NX-T*.16,0,T*.16,T*NY);c.fillRect(0,T*NY-T*.16,T*NX,T*.16);
+ c.fillStyle='#7a5030';c.fillRect(0,0,T*NX,T*.16);c.fillRect(0,0,T*.16,T*NY);c.fillRect(T*NX-T*.16,0,T*.16,T*NY);c.fillRect(0,T*NY-T*.16,T*NX,T*.16)}
  for(const p of PORTES){const o=g.vague>=p.des;c.fillStyle=o?'#8a6a45':'#b9ab86';c.fillRect(p.x*T,p.y*T,T,T);c.fillStyle=o?'#fff3d6':TR;c.textAlign='center';c.textBaseline='middle';if(o){c.save();c.translate(ce(p.x),ce(p.y));c.rotate(p.y==0?Math.PI/2:p.x==0?0:Math.PI);c.beginPath();c.moveTo(-T*.25,-T*.27);c.lineTo(T*.3,0);c.lineTo(-T*.25,T*.27);c.closePath();c.fill();c.restore()}else{c.font=`800 ${T*.36}px Figtree,sans-serif`;c.fillText('v.'+p.des,ce(p.x),ce(p.y))}}
  for(const L of rt.L)ligne(c,L,'#6b5a24',.12);garde(c,ce(SORTIE[0]),ce(SORTIE[1]),T*.95);
  for(const t of[...g.tours].sort((a,b)=>a.y-b.y))patenteCV(c,t,ce(t.x),ce(t.y),T);fond_=1}
 const cercle=(x,y,r,col)=>{C.beginPath();C.arc(ce(x),ce(y),r*T,0,7);C.fillStyle='#ffffff3d';C.fill();C.lineWidth=T*.07;C.strokeStyle=col;C.stroke()};
-function dessiner(now){const g=M.g;if(!fond_)fondCV();C.setTransform(1,0,0,1,0,0);if(secoue>0){secoue-=.02;C.translate((Math.random()-.5)*T*.2,(Math.random()-.5)*T*.2)}C.drawImage(fond,0,0);
+function dessiner(now){const g=M.g;if(!fond_)fondCV();if(but){let d=0;for(const k in but){const v=but[k]-cam[k];d+=Math.abs(v)*(k=='z'?500:1);cam[k]+=v*.22}if(d<1){cam=but;but=null}}C.setTransform(1,0,0,1,0,0);if(F_()){C.fillStyle='#2f5140';C.fillRect(0,0,cw,ch)}C.setTransform(cam.z,0,0,cam.z,-cam.ox,-cam.oy);if(secoue>0){secoue-=.02;C.translate((Math.random()-.5)*T*.2,(Math.random()-.5)*T*.2)}C.drawImage(fond,0,0);
  const t=sel&&g.tours.find(t=>t.id==sel);if(t){const s=force(t);if(s){cercle(t.x,t.y,s.r+.3,TR);if(s.aura)cercle(t.x,t.y,s.ray,'#7a4bc2')}C.lineWidth=T*.12;C.strokeStyle=TR;C.strokeRect(t.x*T,t.y*T,T,T)}
  if(vis){const{x,y,k,ok}=vis;if(ok&&vis.L)for(const L of vis.L)ligne(C,L,'#0b4f9e',.16);const b=PATENTE[k];if(b.r&&ok)cercle(x,y,b.r+.3,'#0b4f9e');if(ok){C.globalAlpha=.8;patenteCV(C,{k,q:1},ce(x),ce(y),T);C.globalAlpha=1}C.lineWidth=T*.1;C.strokeStyle=ok?'#0b4f9e':'#fff';C.strokeRect(x*T,y*T,T,T);if(!ok){C.beginPath();C.moveTo((x+.2)*T,(y+.2)*T);C.lineTo((x+.8)*T,(y+.8)*T);C.moveTo((x+.8)*T,(y+.2)*T);C.lineTo((x+.2)*T,(y+.8)*T);C.lineWidth=T*.22;C.strokeStyle='#fff';C.stroke();C.lineWidth=T*.12;C.strokeStyle='#a82a22';C.stroke()}}
  if(g.sim)for(const e of[...g.sim.E].sort((a,b)=>a.y-b.y)){const x=ce(e.x),y=ce(e.y),G=e.M.boss;beteCV(C,e.k,x,y,T,now/1000+e.ph,e.dir||1,e.lent>0,e.tb>0);if(e.pv<e.max){const w=G?T*1.5:T*.7,h=T*.12,Y=y-T*(G?1.35:.62);C.fillStyle=TR;C.fillRect(x-w/2-1.5,Y-1.5,w+3,h+3);C.fillStyle='#fff';C.fillRect(x-w/2,Y,w*Math.max(0,e.pv/e.max),h)}}
@@ -119,11 +135,11 @@ function dessiner(now){const g=M.g;if(!fond_)fondCV();C.setTransform(1,0,0,1,0,0
 function evenements(now){const S=M.g.sim;if(!S)return;const L=S.ev;S.ev=[];for(const e of L){if(e[0]=='tir'){if(fx.length<150)fx.push({k:'tir',x:e[1],y:e[2],X:e[3],Y:e[4],g:e[5],c:e[6],t:now,d:190})}else if(e[0]=='zone'){if(fx.length<150)fx.push({k:'zone',x:e[1],y:e[2],r:e[3],g:e[4],t:now,d:300})}else if(e[0]=='mort'){fx.push({k:'mort',x:e[1],y:e[2],t:now,d:380});if(e[4]>=10)fx.push({k:'txt',s:'+'+e[4],c:'#ffd66b',x:e[1],y:e[2],t:now,d:1400})}else{fx.push({k:'txt',s:'−'+e[3],c:'#fff',x:e[1],y:e[2]-.7,t:now,d:1200});secoue=.2;note(120,.25,0,'square',.07);try{navigator.vibrate?.(60)}catch{}}}}
 const PAS=1/60;
 function boucle(now){if(!plays)return;requestAnimationFrame(boucle);const g=M.g,dt=Math.min(.1,(now-dern)/1000);dern=now;if(g.phase=='vague'&&!pause&&!$('dlg').open){acc+=dt*M.vit;let n=0;const s=g.sous;while(acc>=PAS&&g.phase=='vague'&&n++<40){acc-=PAS;avancer(g,PAS);evenements(now)}if(acc>PAS*40)acc=0;hud();if(g.phase!='vague')finVague();else if(s!=g.sous)prix()}dessiner(now)}
-function finVague(){const g=M.g;fx=fx.filter(f=>f.k=='txt');vis=null;refaire();const at=g.fin=='gagne'?DER+1:g.vague;if(at>(M.best[g.diff]||0))M.best[g.diff]=at;sauver();hud();msg='';panneau();
- if(g.fin=='perdu'){accord(330,262,196);ouvrir('Le garde-manger est vide',bilan(g),[['Rejouer',()=>{M.g=partie(g.diff,g.eqs[0]);lancer()},1],['Retour au menu',accueil]],1)}
+function finVague(){const g=M.g;fx=fx.filter(f=>f.k=='txt');vis=null;refaire();const at=g.fin=='gagne'?DER+1:g.vague;const cr=cleRec(g.carte,g.diff);if(at>(M.best[cr]||0))M.best[cr]=at;sauver();hud();msg='';panneau();
+ if(g.fin=='perdu'){accord(330,262,196);ouvrir('Le garde-manger est vide',bilan(g),[['Rejouer',()=>{M.g=partie(g.diff,g.eqs[0],undefined,g.carte,g.mes);lancer()},1],['Retour au menu',accueil]],1)}
  else if(g.fin=='gagne'){accord(523,659,784,1047);ouvrir('Chalet sauvé !',`<p>Les ours sont repartis le ventre vide. Tu as tenu ${DER} vagues !</p>`+bilan(g),[['Continuer sans fin',()=>{encore(g);refaire();sauver();hud();panneau()},1],['Retour au menu',accueil]],1)}
  else{note(660,.15);appel()}}
-function appel(){const g=M.g;if(!renfort(g))return;ouvrir('Du renfort arrive !',`<p>Un nouveau trou s'ouvre dans la clôture, mais une équipe vient t'aider. Laquelle ?</p><div class="eqs">${eqB(Object.keys(EQUIPE).filter(e=>!g.eqs.includes(e)))}</div>`,[],1);$('db').querySelector('.eqs').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;choisirRenfort(g,b.dataset.e);$('dlg').close();accord(523,659,784);outil=EQUIPE[b.dataset.e].l[0];page=g.eqs.length-1;sauver();panneau();appel()}}
+function appel(){const g=M.g;if(!renfort(g))return;ouvrir('Du renfort arrive !',`<p>Les bêtes ont trouvé une nouvelle entrée, mais une équipe vient t'aider. Laquelle ?</p><div class="eqs">${eqB(Object.keys(EQUIPE).filter(e=>!g.eqs.includes(e)))}</div>`,[],1);$('db').querySelector('.eqs').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;choisirRenfort(g,b.dataset.e);$('dlg').close();accord(523,659,784);outil=EQUIPE[b.dataset.e].l[0];page=g.eqs.length-1;sauver();panneau();appel()}}
 function bilan(g){const L=g.tours.filter(t=>t.deg).sort((a,b)=>b.deg-a.deg).slice(0,3);return`<p>Vague atteinte : <b>${g.vague}</b>. Bêtes repoussées : <b>${g.chasses}</b>.</p>${L.length?`<h2>Tes meilleures patentes</h2><div class="gl">${L.map(t=>`<div>${svgI(t.k,t.q-1)}<p><b>${PATENTE[t.k].n}</b>${Math.round(t.deg).toLocaleString('fr-CA')} de dégâts</p></div>`).join('')}</div>`:''}`}
 /* ---------- panneau ---------- */
 let page=0;
@@ -131,13 +147,14 @@ function hud(){const g=M.g;$('hv').textContent=`Vague ${g.vague}${g.sansfin?'':'
 const bt=(id,t,c='',d='')=>`<button data-a="${id}" class="${c}" ${d}>${t}</button>`;
 function carac(k,s){return s?`Dégâts ${f1(s.d)}, ${f1(s.v)} coup${s.v>=2?'s':''}/s, portée ${f1(s.r)}${s.brule?`, brûlure ${f1(s.brule)}/s`:''}${s.lent?`, ralentit ${Math.round(s.lent*100)} %`:''}${s.cibles>1?`, ${s.cibles} cibles`:''}${s.aura?`, vitesse +${Math.round(s.aura*100)} % autour`:''}`:''}
 function prix(){const g=M.g;for(const b of $('pan').querySelectorAll('[data-p]')){const p=+b.dataset.p>g.sous;if(b.dataset.a.startsWith('outil'))b.classList.toggle('cher',p);else b.disabled=p}}
+const echap=g=>{if(!g.mes||!g.dernier.passe)return'';const n=g.mes.filter(z=>z!=5).reduce((s,z)=>s+(g.dernier.passe[z]||0),0);return g.mes.every(z=>z==5)?'':n?`<b>${n} bête${n>1?'s':''}</b> ${n>1?'sont sorties':'est sortie'} de chez toi. `:'Rien n\'est sorti de chez toi ! '};
 function panneau(){const g=M.g,t=sel&&g.tours.find(t=>t.id==sel);let h='';
- if(t){const p=prixNiv(t),s=force(t),n=p==null?null:force({...t,q:t.q+1});h=`<div class="tete">${svgI(t.k,t.q-1)}<div><p class="ti">${PATENTE[t.k].n}${t.k=='cloture'?'':`, niveau ${t.q}`}</p><p>${s?carac(t.k,s):PATENTE.cloture.t}${n?`<br>Niveau ${t.q+1} : ${f1(n.d)} de dégâts${n.brule?`, brûlure ${f1(n.brule)}/s`:''}`:''}</p></div></div><div class="li">${p==null?(t.k=='cloture'?'':bt('x','Niveau maximal','','disabled')):bt('monter',`Améliorer : ${p}`,'or',`data-p="${p}"`)}${bt('vendre',`Vendre : ${revente(g,t)}`)}${bt('ferme','Fermer')}</div>`}
+ if(t){const p=prixNiv(t),s=force(t),n=p==null?null:force({...t,q:t.q+1});h=`<div class="tete">${svgI(t.k,t.q-1)}<div><p class="ti">${PATENTE[t.k].n}${t.k=='cloture'?'':`, niveau ${t.q}`}</p><p>${s?carac(t.k,s):PATENTE.cloture.t}${n?`<br>Niveau ${t.q+1} : ${f1(n.d)} de dégâts${n.brule?`, brûlure ${f1(n.brule)}/s`:''}`:''}</p></div></div><div class="li">${p==null?(t.k=='cloture'?'':bt('x','Niveau maximal','','disabled')):bt('monter',`Améliorer : ${p}`,'or',`data-p="${p}"`)}${bt('vendre',`Vendre : ${revente(g,t)}`)}${bt('ferme','Fermer')}</div>`;if(t.bot)h=h.slice(0,h.indexOf('<div class="li">'))+`<p>Cette patente appartient au robot de ${CARTE.zones[t.bot-1].n}.</p><div class="li">${bt('ferme','Fermer')}</div>`}
  else{if(page>=g.eqs.length)page=0;const L=['cloture',...EQUIPE[g.eqs[page]].l];if(!dispo(g).includes(outil))outil='cloture';const b=PATENTE[outil],k=bete(g.vague),m=BETE[k];
   h=(g.eqs.length>1?`<div class="li" role="group" aria-label="Équipes">${g.eqs.map((e,i)=>`<button data-a="page:${i}" aria-pressed="${i==page}" style="font-size:14px;padding:4px 6px">${EQUIPE[e].n.replace('Les ','')}</button>`).join('')}</div>`:'')+`<div class="pal">${L.map(k=>`<button data-a="outil:${k}" data-p="${PATENTE[k].p}" aria-pressed="${k==outil}" aria-label="${PATENTE[k].n}, ${PATENTE[k].p} sous">${svgI(k)}${PATENTE[k].p}</button>`).join('')}</div>`;
   if(g.phase=='pause')h+=`<div class="li">${bt('vague',`Lancer la vague ${g.vague}`,'or')}${bt('annuler','Annuler','',g.hist.length?'':'disabled')}</div>`;
   h+=`<p role="status">${msg?`<b>${msg}</b>`:`<b>${b.n}</b> : ${b.t}`}</p>`;
-  h+=`<p>${g.phase=='pause'?`${g.dernier?`Prime : +${g.dernier.or} sous. `:''}Prochaine vague : <b>${m.n}</b>. ${m.t||''} Trajet : ${rt.n} cases.`:`<b>${m.n}</b>. ${m.t||'Tiens bon !'}`}</p>`}
+  h+=`<p>${g.phase=='pause'?`${g.dernier?`Prime : +${g.dernier.or} sous. ${echap(g)}`:''}Prochaine vague : <b>${m.n}</b>. ${m.t||''} ${g.mes?'':`Trajet : ${rt.n} cases.`}`:`<b>${m.n}</b>. ${m.t||'Tiens bon !'}`}</p>`}
  $('pan').innerHTML=h;prix()}
 $('pan').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,v]=b.dataset.a.split(':'),g=M.g;msg='';
  if(a=='outil')outil=v;else if(a=='page'){page=+v;outil=EQUIPE[g.eqs[page]].l[0]}else if(a=='ferme')sel=null;
@@ -146,29 +163,40 @@ $('pan').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)retu
  else if(a=='vague'){sauver();if(lancerVague(g)){pause=false;accord(392,523);refaire()}else appel()}
  sauver();hud();const y=$('pan').scrollTop;panneau();$('pan').scrollTop=y};
 /* ---------- toucher le terrain ---------- */
-const case_=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*NX),Math.floor((e.clientY-r.top)/r.height*NY)]},dans=(x,y)=>x>=0&&y>=0&&x<NX&&y<NY;
+const case_=e=>{const r=cv.getBoundingClientRect(),k=T*cam.z;return[Math.floor(((e.clientX-r.left)*dpr+cam.ox)/k),Math.floor(((e.clientY-r.top)*dpr+cam.oy)/k)]},dans=(x,y)=>x>=0&&y>=0&&x<NX&&y<NY;
 function viser(x,y){const g=M.g,v=verifier(g,outil,x,y);vis={x,y,k:outil,ok:!!v.ok,m:v.m};if(v.ok&&!en(g,x,y))vis.L=portes(g.vague).map(p=>chemin(v.D,v.mur,p))}
 function poserIci(x,y){const g=M.g,t=batir(g,outil,x,y);if(t){note(outil=='cloture'?220:330,.08);msg='';refaire();sauver();hud()}return t}
 function dire(m){if(m!=msg){msg=m;panneau()}}
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button||M.g.fin)return;const g=M.g,[x,y]=case_(e);if(!dans(x,y))return;try{cv.setPointerCapture(e.pointerId)}catch{}
+const doigts=new Map();let pince=null;
+const mesure=()=>{const[a,b]=[...doigts.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:((a[0]+b[0])/2-r.left)*dpr,y:((a[1]+b[1])/2-r.top)*dpr}};
+function zoomer(z,x,y,x2=x,y2=y,c=cam){const n=Math.max(zMin(),Math.min(zMax(),z)),k=n/c.z;cam=borner({z:n,ox:(c.ox+x)*k-x2,oy:(c.oy+y)*k-y2});but=null;if(vue!==0){vue=0;nav()}}
+cv.addEventListener('wheel',e=>{if(!M.g||!F_())return;e.preventDefault();const r=cv.getBoundingClientRect();zoomer(cam.z*Math.exp(-e.deltaY*.0015),(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr)},{passive:false});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button||M.g.fin)return;
+ if(F_()){doigts.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch{}if(doigts.size==2){geste=vis=null;pince={...mesure(),c:{...cam}};return}if(doigts.size>2||pince)return;
+  const[x,y]=case_(e),z=dans(x,y)&&ZONE[KC(x,y)],petit=T*cam.z/dpr<21&&e.pointerType!='mouse';if(petit||!z||!M.g.mes.includes(z)&&!en(M.g,x,y)){geste={k:'pan',X:e.clientX,Y:e.clientY,c:{...cam},z:petit?z:0,x,y};return}}
+ const g=M.g,[x,y]=case_(e);if(!dans(x,y))return;try{cv.setPointerCapture(e.pointerId)}catch{}
  const t=en(g,x,y);if(t&&(t.k!='cloture'||outil=='cloture')){vis=null;geste={k:'sel',id:t.id,x,y};return}
  if(sel){sel=null;panneau()}
- if(outil=='cloture'){geste={k:'peint',x,y,n:0};vis=null;if(poserIci(x,y)){geste.n++;panneau()}else dire(verifier(g,outil,x,y).m)}else{geste={k:'vise'};viser(x,y)}});
-cv.addEventListener('pointermove',e=>{const g=M.g;if(!g||g.fin)return;const[x,y]=case_(e);
+ if(outil=='cloture'){geste={k:'peint',x,y,n:0,at:1};viser(x,y)}else{geste={k:'vise'};viser(x,y)}});
+cv.addEventListener('pointermove',e=>{const g=M.g;if(!g||g.fin)return;if(doigts.has(e.pointerId))doigts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pince){if(doigts.size>1){const m=mesure();zoomer(pince.c.z*m.d/pince.d,pince.x,pince.y,m.x,m.y,pince.c)}return}
+ if(geste?.k=='pan'){const dx=e.clientX-geste.X,dy=e.clientY-geste.Y;if(geste.b||Math.hypot(dx,dy)>8){geste.b=1;cam=borner({z:geste.c.z,ox:geste.c.ox-dx*dpr,oy:geste.c.oy-dy*dpr});but=null;if(vue!==0){vue=0;nav()}}return}
+ const[x,y]=case_(e);
  if(!geste){if(e.pointerType=='mouse'&&!sel){if(!dans(x,y)||en(g,x,y)&&(outil=='cloture'||en(g,x,y).k!='cloture'))vis=null;else if(!vis||vis.x!=x||vis.y!=y||vis.k!=outil)viser(x,y)}return}
  if(geste.k=='vise'){if(!dans(x,y))vis=null;else if(!vis||vis.x!=x||vis.y!=y)viser(x,y)}
  else if((geste.k=='peint'||geste.k=='sel'&&outil=='cloture'&&(geste.x!=x||geste.y!=y))&&dans(x,y)){if(geste.k=='sel')geste={k:'peint',x:geste.x,y:geste.y,n:0};
+  if(geste.x==x&&geste.y==y)return;vis=null;if(geste.at){geste.at=0;if(poserIci(geste.x,geste.y))geste.n++}
   // remplir les cases sautées par un geste rapide
   let{x:a,y:b}=geste;while(a!=x||b!=y){if(Math.abs(x-a)>=Math.abs(y-b))a+=Math.sign(x-a);else b+=Math.sign(y-b);if(!en(g,a,b)&&poserIci(a,b))geste.n++}if(geste.x!=x||geste.y!=y){geste.x=x;geste.y=y;panneau()}}});
-const fini=(e,ann)=>{const G=geste;geste=null;if(!G||ann){vis=null;return}if(G.k=='sel'){sel=sel==G.id?null:G.id;msg='';panneau()}else if(G.k=='vise'&&vis){const v=vis;vis=null;if(v.ok&&poserIci(v.x,v.y))panneau();else dire(v.m||verifier(M.g,outil,v.x,v.y).m||'')}};
-cv.addEventListener('pointerup',e=>fini(e));cv.addEventListener('pointercancel',e=>fini(e,1));cv.addEventListener('pointerleave',()=>{if(!geste)vis=null});cv.addEventListener('contextmenu',e=>e.preventDefault());
+const fini=(e,ann)=>{const G=geste;geste=null;if(!G||ann){vis=null;return}if(G.k=='sel'){sel=sel==G.id?null:G.id;msg='';panneau()}else if(G.k=='pan'){if(!G.b){if(G.z)voir(G.z);else if(dans(G.x,G.y)){if(sel){sel=null;panneau()}dire(verifier(M.g,outil,G.x,G.y).m||'')}}}else if((G.k=='vise'||G.k=='peint'&&G.at)&&vis){const v=vis;vis=null;if(v.ok&&poserIci(v.x,v.y))panneau();else dire(v.m||verifier(M.g,outil,v.x,v.y).m||'')}};
+const leve=(e,a)=>{doigts.delete(e.pointerId);if(pince){if(!doigts.size)pince=null;geste=vis=null;return}fini(e,a)};cv.addEventListener('pointerup',e=>leve(e));cv.addEventListener('pointercancel',e=>leve(e,1));cv.addEventListener('pointerleave',()=>{if(!geste)vis=null});cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- commandes ---------- */
 $('vit').onclick=()=>{M.vit={1:2,2:4,4:8,8:1}[M.vit]||1;sauver();hud()};$('pau').onclick=()=>{pause=!pause;hud()};
 $('men').onclick=()=>ouvrir('Pause',M.g.sim?'<p>Si tu quittes maintenant, tu reprendras au début de cette vague.</p>':'',[['Reprendre',null,1],[M.son?'Couper le son':'Remettre le son',()=>{M.son=!M.son;sauver()}],['Retour au menu',accueil]]);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&plays&&M.g.phase=='vague'){pause=true;hud()}});
 addEventListener('keydown',e=>{if(!plays||$('dlg').open||e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))return;if(e.key==' '){e.preventDefault();$('pau').click()}else if(e.key=='Escape'){sel=vis=null;panneau()}else if(e.key=='v')$('vit').click();else if(+e.key>=1&&+e.key<=6){sel=vis=null;$('pan').querySelectorAll('[data-a^=outil]')[e.key-1]?.click()}});
 function ouvrir(t,h,B,dur){$('dt').textContent=t.replace(' !','\u00a0!').replace(' ?','\u00a0?');$('db').innerHTML=h;$('dx').innerHTML='';for(const[x,f,o]of B){const b=document.createElement('button');b.textContent=x;if(o)b.className='or';b.onclick=()=>{$('dlg').close();f?.()};$('dx').append(b)}$('dlg').oncancel=dur?e=>e.preventDefault():null;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
-function lancer(){$('menu').hidden=true;$('jeu').hidden=false;sel=vis=geste=null;pause=false;fx=[];msg='';page=0;outil=EQUIPE[M.g.eqs[0]].l[0];plays=true;copie=M.g.sim?copie:JSON.parse(JSON.stringify(M.g));refaire();taille();hud();panneau();sauver();dern=performance.now();acc=0;requestAnimationFrame(boucle);document.fonts?.load('20px Chango').then(()=>fond_=0);appel()}
+function lancer(){M.g.carte=M.g.carte||'chalet';carte(M.g.carte);vue=M.g.mes?M.g.mes.length>1?null:M.g.mes[0]:null;doigts.clear();pince=but=null;fond.width=0;$('menu').hidden=true;$('jeu').hidden=false;sel=vis=geste=null;pause=false;fx=[];msg='';page=0;outil=EQUIPE[M.g.eqs[0]].l[0];plays=true;copie=M.g.sim?copie:JSON.parse(JSON.stringify(M.g));refaire();taille();nav();hud();panneau();sauver();dern=performance.now();acc=0;requestAnimationFrame(boucle);document.fonts?.load('20px Chango').then(()=>fond_=0);appel()}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});addEventListener('resize',()=>{if(!plays)demoChalet($('demo'))});
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 accueil();
