@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trouvez les imposteurs</title>
+<meta name="description" content="Jeu de l'imposteur en français, gratuit, à jouer en groupe sur un seul appareil.">
+<meta property="og:title" content="Trouvez les imposteurs">
+<meta property="og:description" content="Un mot secret, des imposteurs, un seul appareil. Qui bluffe ?">
+<meta property="og:image" content="https://tommusic.ca/imposteurs/icon-512.png">
+<link rel="canonical" href="https://tommusic.ca/imposteurs/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Imposteurs">
+<meta name="theme-color" content="#ffd02e">
+<style>
+@font-face{font-family:"Bowlby One";src:url(bowlby-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(figtree.woff2) format("woff2");font-display:swap}
+:root{--y:#ffd02e;--ink:#141414;--w:#fff;--b:#1743c9;--p:#ffa3c4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--y);color:var(--ink);color-scheme:light;font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:break-word}
+h2{font-size:24px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--w);font-weight:800;padding:8px 18px;touch-action:manipulation}
+button.go{background:var(--b);color:#fff;font-size:20px;min-height:62px;width:100%}
+button:disabled{background:#e9dca6;color:#5d5228;border-color:#5d5228;cursor:default}
+:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+.play{min-height:100%;max-width:560px;margin:auto;padding:16px 16px 22px;display:flex;flex-direction:column;gap:16px}
+svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{max-width:1080px;margin:auto;padding:26px 16px 0;text-align:center}
+#top h1{font-size:clamp(34px,9vw,52px)}
+#crowd{display:flex;justify-content:center;margin-top:14px}
+#crowd svg{width:min(23vw,170px);margin-inline:-1.2vw}
+#crowd svg:nth-child(odd){margin-top:14px}
+#set{background:var(--w);border-top:4px solid var(--ink)}
+#cols{max-width:1080px;margin:auto;padding:28px 16px 34px;display:grid;gap:34px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:680px){#cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cols section{display:grid;gap:12px;align-content:start}
+.row{display:flex;gap:8px;align-items:center}
+.row svg{width:44px;flex:none}
+input,textarea{width:100%;font-size:17px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:9px 12px;min-height:48px}
+::placeholder{color:#5c5c5c;opacity:1}
+.sq{width:48px;padding:0;flex:none;font-size:22px;line-height:1}
+#step{display:flex;align-items:center;gap:18px}#step .big{font-size:44px;min-width:1.4em;text-align:center}
+#cats{display:flex;flex-wrap:wrap;gap:8px}
+#cats button{padding:6px 14px;border-radius:24px}
+#cats button[aria-pressed=true]{background:var(--ink);color:#fff}
+#cats button[aria-pressed=true]::before{content:"✓ "}
+.note{font-size:15px;color:#3d3d3d}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#bar{position:sticky;bottom:0;background:var(--y);border-top:4px solid var(--ink);padding:12px 16px}
+#bar div{max-width:560px;margin:auto}
+#msg{font-weight:800;text-align:center;margin-bottom:8px}
+#how{max-width:1080px;margin:auto;padding:28px 16px 34px}
+#how ol{margin:12px 0 0;padding-left:1.3em;max-width:66ch;display:grid;gap:8px}
+</style>
+<main id="s-set">
+  <header id="top"><h1>Trouvez les imposteurs</h1><div id="crowd" aria-hidden="true"></div></header>
+  <div id="set"><div id="cols">
+    <section><h2>Les joueurs</h2><p class="note">Dans l'ordre où l'appareil va circuler.</p><div id="names" style="display:grid;gap:8px"></div><button id="add">Ajouter un joueur</button></section>
+    <div style="display:grid;gap:34px;align-content:start">
+      <section><h2>Combien d'imposteurs ?</h2><div id="step"><button class="sq" id="less" aria-label="Un imposteur de moins">−</button><span class="big" id="nimp" aria-live="polite">1</span><button class="sq" id="more" aria-label="Un imposteur de plus">+</button></div><p class="note" id="maxi"></p></section>
+      <section><h2>Les catégories</h2><div id="cats"></div><button id="all">Tout sélectionner</button>
+        <details id="det"><summary>Ajouter mes propres mots</summary><p class="note" style="margin-bottom:8px">Un mot par ligne, suivi de son indice. Exemple : violon : archet</p><textarea id="own" rows="5" aria-label="Mes mots et leurs indices" placeholder="mot : indice"></textarea></details></section>
+    </div>
+  </div></div>
+  <div id="how"><h2>Comment jouer</h2><ol><li>L'appareil fait le tour : chacun regarde sa carte en secret. Les joueurs voient le mot, les imposteurs voient un indice.</li><li>À tour de rôle, chacun dit un seul mot en lien avec le mot secret, sans être trop évident.</li><li>Après un ou deux tours, on discute, puis tout le monde vote en pointant un suspect.</li><li>Un imposteur démasqué peut encore gagner s'il devine le mot secret.</li></ol></div>
+  <div id="bar"><div><p id="msg" role="status" hidden></p><button class="go" id="start">Distribuer les rôles</button></div></div>
+</main>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.who{display:flex;align-items:center;gap:14px}.who svg{width:96px;flex:none}.who h1{font-size:clamp(28px,8vw,40px)}
+#card{flex:1;min-height:360px;width:100%;padding:0;border-width:4px;border-radius:26px;background:var(--b);color:#fff;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+#card *{pointer-events:none}
+#sec{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px 14px;text-align:center;width:100%}
+#sec .big{line-height:1.1}
+#role{font-size:21px}
+#card.on{background:var(--w);color:var(--ink)}
+#pad{padding:0 0 24px;display:grid;justify-items:center;gap:8px;width:100%}
+#pad svg{width:92px}
+#hidemask{width:min(62%,230px)}
+</style>
+<main id="s-pass" class="play" hidden>
+  <div class="head"><span id="cnt"></span><button id="quit">Quitter</button></div>
+  <div class="who"><div id="pav" style="width:96px;flex:none"></div><div><p id="pto">Passe l'appareil à</p><h1 id="pname"></h1></div></div>
+  <button id="card" aria-label="Maintenir pour voir ma carte secrète"><span id="sec"></span>
+    <span id="pad"><svg viewBox="0 0 60 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 14a26 26 0 0 1 36 0M7 30a23 23 0 0 1 46 0v8M13 50c2-6 2-12 2-20a15 15 0 0 1 30 0c0 9 0 15-2 22M22 57c2-8 2-16 2-27a6 6 0 0 1 12 0c0 11 0 20-3 30"/></svg><span id="ptxt">Maintiens ton doigt ici</span></span></button>
+  <button class="go" id="next" disabled>Joueur suivant</button>
+</main>
+
+<style>
+#s-go,#s-end{text-align:center;justify-content:space-between}
+.scene{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+#gav{width:min(62vw,270px)}
+#s-go h1{font-size:clamp(34px,10vw,52px)}
+.btns{display:grid;gap:10px}
+#imps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px}
+#imps div{width:min(38vw,150px);font-weight:800;font-size:19px;overflow-wrap:break-word}
+#sol{background:var(--w);border:4px solid var(--ink);border-radius:22px;padding:18px 14px;width:100%}
+#sol .big{font-size:clamp(28px,8.5vw,42px);margin:4px 0 8px}
+dialog{border:4px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);width:min(420px,calc(100% - 32px));padding:20px}
+dialog::backdrop{background:#141414b3}
+dialog p{margin:8px 0 16px}
+#dl{display:grid;gap:8px;margin-bottom:10px;max-height:50vh;overflow:auto;padding:2px}
+</style>
+<main id="s-go" class="play" hidden>
+  <div class="scene"><div id="gav"></div><p>Le hasard a choisi. La partie commence avec</p><h1 id="gname"></h1><p id="gn"></p></div>
+  <div class="btns"><button class="go" id="rev">Révéler les imposteurs</button><button id="forgot">Revoir ma carte</button></div>
+</main>
+<main id="s-end" class="play" hidden>
+  <div class="scene"><h1 id="et" style="font-size:clamp(28px,8vw,40px)"></h1><div id="imps"></div><div id="sol"><p>Le mot secret était</p><p class="big" id="ew"></p><p id="eh"></p></div></div>
+  <div class="btns"><button class="go" id="again">Nouvelle manche</button><button id="edit">Modifier la partie</button></div>
+</main>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div id="dl"></div><div class="btns"><button class="go" id="dy"></button><button id="dn">Annuler</button></div></dialog>
+
+<script>
+{
+// Chaque entrée : mot|indice
+const RAW={
+'Animaux':'Girafe|Hauteur;Pingouin|Costume;Requin|Aileron;Hibou|Nuit;Kangourou|Poche;Castor|Bois;Caméléon|Discrétion;Tortue|Patience;Papillon|Transformation;Éléphant|Mémoire;Paresseux|Lenteur;Abeille|Fleur;Mouffette|Odeur;Pieuvre|Bras;Chauve-souris|Grotte;Hérisson|Piquant;Paon|Fierté;Escargot|Maison;Perroquet|Répétition;Loup|Lune;Orignal|Forêt;Méduse|Transparence',
+'Nourriture':'Pizza|Partage;Sushi|Rouleau;Crème glacée|Été;Popcorn|Cinéma;Spaghetti|Fourchette;Fromage|Trou;Crêpe|Matin;Chocolat|Cadeau;Hamburger|Étages;Oignon|Larmes;Ananas|Couronne;Soupe|Cuillère;Miel|Collant;Bretzel|Nœud;Guimauve|Feu;Avocat|Noyau;Pastèque|Pépins;Croissant|Lune;Taco|Coquille;Gâteau|Bougie;Biscuit|Lait;Piment|Chaleur',
+'Lieux':'Bibliothèque|Silence;Plage|Serviette;Hôpital|Attente;Aéroport|Valise;Cinéma|Noirceur;Musée|Regarder;Désert|Soif;Château|Tour;Épicerie|Panier;Cimetière|Repos;Phare|Lumière;Zoo|Cage;Volcan|Montagne;Piscine|Chlore;Prison|Barreaux;Île|Isolement;Camping|Tente;Aquarium|Vitre;Ferme|Tracteur;Restaurant|Pourboire;Station-service|Route;Grenier|Poussière',
+'Objets':'Parapluie|Météo;Miroir|Reflet;Brosse à dents|Routine;Échelle|Barreau;Clé|Poche;Lampe de poche|Pile;Ciseaux|Couper;Oreiller|Plume;Horloge|Aiguille;Aspirateur|Bruit;Sac à dos|École;Lunettes|Nez;Chandelle|Cire;Marteau|Doigt;Télécommande|Divan;Savon|Glissant;Valise|Roulettes;Balai|Sorcière;Boussole|Direction;Cadenas|Code;Ballon|Air;Réveille-matin|Détestable',
+'Métiers':'Pompier|Échelle;Dentiste|Bouche;Astronaute|Casque;Boulanger|Aube;Facteur|Chien;Magicien|Chapeau;Pilote|Altitude;Coiffeur|Miroir;Enseignant|Tableau;Vétérinaire|Poils;Plombier|Fuite;Juge|Marteau;Clown|Nez;Détective|Loupe;Photographe|Sourire;Électricien|Courant;Agriculteur|Saison;Sauveteur|Sifflet;Boucher|Couteau;Traducteur|Dictionnaire;Arbitre|Carton;Cuisinier|Toque',
+'Sports et loisirs':'Hockey|Bâton;Golf|Trou;Escalade|Corde;Natation|Bonnet;Yoga|Tapis;Tennis|Filet;Pêche|Patience;Quilles|Allée;Ski|Pente;Karaté|Ceinture;Échecs|Roi;Surf|Équilibre;Boxe|Gants;Vélo|Chaîne;Patinage artistique|Musique;Tir à l\'arc|Cible;Basketball|Panier;Camping|Moustique;Jardinage|Terre;Tricot|Laine;Danse|Rythme;Marathon|Endurance',
+'Musique':'Guitare|Cordes;Batterie|Voisins;Piano|Noir et blanc;Trompette|Souffle;Violon|Archet;Chef d\'orchestre|Baguette;Karaoké|Écran;Microphone|Voix;Concert|Foule;Métronome|Régularité;Accordéon|Pli;Saxophone|Jazz;Opéra|Costume;Refrain|Répétition;Flûte à bec|École;Partition|Lignes;Ukulélé|Vacances;Harpe|Ange;Casque d\'écoute|Isolement;Chorale|Ensemble;Triangle|Forme;Vinyle|Aiguille',
+'Québec':'Poutine|Brun;Cabane à sucre|Printemps;Sirop d\'érable|Arbre;Motoneige|Sentier;Tuque|Pompon;Ceinture fléchée|Tradition;Dépanneur|Coin de rue;Tempête de neige|Congé;Château Frontenac|Hôtel;Fleur de lys|Drapeau;Stade olympique|Toit;Nid-de-poule|Surprise;Carnaval de Québec|Glace;Tourtière|Réveillon;Souffleuse|Entrée;Rocher Percé|Trou;Fleuve Saint-Laurent|Marée;Cône orange|Détour;Raquettes|Traces;Bleuet|Tache;Épluchette|Août;Déménagement|Juillet',
+'Contes et légendes':'Dragon|Souffle;Sirène|Chant;Vampire|Invitation;Licorne|Corne;Fantôme|Drap;Sorcière|Chaudron;Cendrillon|Minuit;Petit Chaperon rouge|Panier;Père Noël|Liste;Lutin|Tours;Génie|Trois;Pirate|Carte;Loup-garou|Poils;Momie|Bandages;Pinocchio|Mensonge;Fée des dents|Oreiller;Zombie|Lenteur;Chevalier|Armure;Princesse|Tour;Robin des Bois|Flèche;Ogre|Appétit;Bonhomme Sept-Heures|Dodo',
+'Jeux vidéo':'Manette|Boutons;Minecraft|Cube;Tetris|Tomber;Pac-Man|Labyrinthe;Mario|Moustache;Boss final|Fin;Pokémon|Collection;Fortnite|Île;Vie supplémentaire|Chance;Sauvegarde|Prudence;Among Us|Vaisseau;Zelda|Princesse;Sonic|Vitesse;Coffre au trésor|Surprise;Téléporteur|Raccourci;Roblox|Création;Casse-tête|Morceaux;Niveau secret|Caché;Creeper|Silence;Course de karts|Banane;Avatar|Apparence;Pause|Arrêt',
+'Technologie':'Wi-Fi|Invisible;Mot de passe|Oubli;Robot|Métal;Drone|Hélice;Égoportrait|Bras;Clavier|Lettres;Imprimante|Bourrage;Écouteurs|Oreille;Courriel|Boîte;Satellite|Orbite;Pile|Énergie;Écran tactile|Doigt;Virus informatique|Contagion;Émoji|Visage;GPS|Perdu;Souris|Clic;Intelligence artificielle|Question;Chargeur|Fil;Caméra|Souvenir;Télévision|Salon;Nuage informatique|Ciel;Balado|Écouter',
+'Nature':'Arc-en-ciel|Après;Tornade|Tourbillon;Cascade|Chute;Étoile filante|Souhait;Cactus|Désert;Champignon|Pied;Orage|Compter;Iceberg|Caché;Lune|Phases;Feuille morte|Automne;Flocon de neige|Unique;Éclipse|Rare;Avalanche|Montagne;Rosée|Matin;Marécage|Boue;Tournesol|Regard;Aurore boréale|Nord;Tremblement de terre|Fissure;Sable|Grain;Racine|Dessous;Brouillard|Flou;Coquillage|Vague'};
+const parse=t=>t.map(x=>x.trim()).filter(Boolean);
+const DB={};for(const k in RAW)DB[k]=RAW[k].split(';').map(x=>x.split('|'));
+const MINE='Mes mots',KEY='imposteurs-v1',$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>{const a=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+let S={names:['','','',''],imp:1,cats:['Animaux','Nourriture','Objets','Lieux'],own:'',used:[],scr:'set',g:null};
+
+/* ---------- personnages ---------- */
+const BODY=['#1743c9','#fff','#ffa3c4','#141414','#7fb2ff','#f4f0e4'],SKIN=['#f6cfae','#a8683f','#e8b088','#6e4128','#ffdfc4','#c98a5b'],HAIR=['#141414','#6b3410','#f3f3f3','#3b2417','#b5531c'];
+const ava=(i,mask)=>{
+ const b=BODY[i%6],s=SKIN[(i*5+i/6|0)%6],h=HAIR[i*3%5],k='stroke="#141414" stroke-width="3" stroke-linejoin="round"';
+ const top=[
+  `<path d="M24 46C20 14 80 10 77 46 70 32 56 30 48 33 38 36 30 36 24 46Z" fill="${h}" ${k}/>`,
+  `<path d="M20 72C10 20 34 10 50 11 68 10 90 22 80 72L72 70 73 42C58 40 48 36 42 28 38 38 32 42 27 44L29 70Z" fill="${h}" ${k}/>`,
+  `<path d="M22 34H78C78 12 64 8 50 8S22 12 22 34Z" fill="${b=='#1743c9'?'#ffa3c4':'#1743c9'}" ${k}/><rect x="19" y="29" width="62" height="10" rx="5" fill="#fff" ${k}/><circle cx="50" cy="7" r="6" fill="#fff" ${k}/>`,
+  `<g fill="${h}" ${k}><circle cx="28" cy="32" r="11"/><circle cx="72" cy="32" r="11"/><circle cx="39" cy="20" r="12"/><circle cx="61" cy="20" r="12"/><circle cx="50" cy="24" r="12"/></g>`,
+  `<path d="M25 42 22 20 36 26 42 8 53 23 66 9 67 26 80 22 75 42C62 32 38 32 25 42Z" fill="${h}" ${k}/>`][i%5];
+ const eyes=mask?`<path d="M18 44C30 38 42 42 50 46 58 42 70 38 82 44 82 60 66 66 50 56 34 66 18 60 18 44Z" fill="#141414"/><ellipse cx="37" cy="51" rx="6.5" ry="4.5" fill="#fff"/><ellipse cx="63" cy="51" rx="6.5" ry="4.5" fill="#fff"/><circle cx="40" cy="51" r="3"/><circle cx="66" cy="51" r="3"/>`
+  :`<circle cx="39" cy="51" r="3.6"/><circle cx="61" cy="51" r="3.6"/>`+(i%4==1?`<g fill="none" stroke="#141414" stroke-width="2.6"><circle cx="39" cy="51" r="9"/><circle cx="61" cy="51" r="9"/><path d="M48 51h4"/></g>`:'');
+ const mouth=mask?'<path d="M42 69q12 6 18-3" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>':['<path d="M42 66q8 8 16 0" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>','<path d="M41 65h18q-2 9-9 9t-9-9Z" fill="#fff" stroke="#141414" stroke-width="2.6"/>','<path d="M44 68h12" stroke="#141414" stroke-width="3" stroke-linecap="round"/>'][i%3];
+ return `<svg viewBox="0 0 100 118" aria-hidden="true"><path d="M6 118C6 94 24 86 50 86S94 94 94 118Z" fill="${b}" ${k}/><path d="M40 74h20v14q-10 9-20 0Z" fill="${s}" ${k}/><ellipse cx="50" cy="50" rx="27" ry="30" fill="${s}" ${k}/>${top}${eyes}${mouth}</svg>`};
+$('crowd').innerHTML=[0,1,7,3,9].map((n,i)=>ava(n,i==2)).join('');
+
+/* ---------- état ---------- */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const own=()=>parse(S.own.split('\n')).map(l=>{const m=l.match(/^(.*?)\s*[:|;]\s*(.+)$/);return m&&m[1]?[m[1],m[2]]:[l.replace(/\s*[:|;]\s*$/,''),'Aucun indice']}).filter(x=>x[0]);
+const max=()=>Math.max(1,Math.floor(S.names.length/2));
+const finalNames=()=>{const seen={};return S.names.map((n,i)=>{n=n.trim()||'Joueur '+(i+1);const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?`${n} (${seen[k]})`:n})};
+const list=()=>[...Object.keys(DB),...(own().length?[MINE]:[])];
+
+function names(){
+ $('names').innerHTML=S.names.map((n,i)=>`<div class="row">${ava(i)}<input id="n${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button class="sq" data-x="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<4?'disabled':''}>×</button></div>`).join('');
+ $('add').disabled=S.names.length>=30}
+function opts(){
+ S.imp=Math.min(Math.max(1,S.imp),max());$('nimp').textContent=S.imp;$('less').disabled=S.imp<=1;$('more').disabled=S.imp>=max();
+ $('maxi').textContent=`Maximum ${max()} pour ${S.names.length} joueurs.`;
+ const L=list();S.cats=S.cats.filter(c=>L.includes(c));
+ $('cats').innerHTML=L.map(c=>`<button data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join('');
+ $('all').textContent=S.cats.length==L.length?'Tout désélectionner':'Tout sélectionner';
+ $('msg').hidden=!!S.cats.length;$('msg').textContent='Choisis au moins une catégorie.';$('start').disabled=!S.cats.length}
+
+function deal(){
+ const pool=S.cats.flatMap(c=>(c==MINE?own():DB[c]).map(x=>[...x,c]));
+ let left=pool.filter(x=>!S.used.includes(x[0]));
+ if(!left.length){const set=new Set(pool.map(x=>x[0]));S.used=S.used.filter(u=>!set.has(u));left=pool}
+ const [w,h,c]=left[rnd(left.length)];S.used.push(w);
+ const N=finalNames(),ids=N.map((_,i)=>i);for(let i=ids.length-1;i;i--){const j=rnd(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ S.g={N,w,h,c,imps:ids.slice(0,S.imp).sort((a,b)=>a-b),first:rnd(N.length),i:0,seen:false,again:false};show('pass')}
+
+/* ---------- écrans ---------- */
+function show(scr){
+ S.scr=scr;hide();for(const x of['set','pass','go','end'])$('s-'+x).hidden=x!=scr;
+ const g=S.g;
+ if(scr=='set'){names();opts();$('own').value=S.own}
+ if(scr=='pass'){$('cnt').textContent=g.again?'Revoir sa carte':`Carte ${g.i+1} sur ${g.N.length}`;$('quit').hidden=g.again;$('pav').innerHTML=ava(g.i);$('pname').textContent=g.N[g.i];
+  $('next').disabled=!g.seen;$('next').textContent=g.again?'Retour à la partie':g.i==g.N.length-1?'Commencer la partie':'Joueur suivant'}
+ if(scr=='go'){$('gav').innerHTML=ava(g.first);$('gname').textContent=g.N[g.first];const n=g.imps.length;$('gn').textContent=n>1?`${n} imposteurs se cachent parmi vous.`:'Un imposteur se cache parmi vous.'}
+ if(scr=='end'){$('et').textContent=g.imps.length>1?'Les imposteurs étaient':"L'imposteur était";$('imps').innerHTML=g.imps.map(i=>`<div>${ava(i,1)}${esc(g.N[i])}</div>`).join('');$('ew').textContent=g.w;$('eh').textContent=`Indice : ${g.h}. Catégorie : ${g.c}.`}
+ scrollTo(0,0);save()}
+
+/* ---------- carte secrète : visible seulement pendant l'appui ---------- */
+const card=$('card'),COVER='<svg id="hidemask" viewBox="0 0 120 56"><path d="M4 10C26 0 46 6 60 14 74 6 94 0 116 10 118 42 88 62 60 38 32 62 2 42 4 10Z" fill="#141414"/><ellipse cx="35" cy="24" rx="13" ry="8" fill="#fff"/><ellipse cx="85" cy="24" rx="13" ry="8" fill="#fff"/></svg>';
+let held=false;
+function reveal(){
+ const g=S.g;if(!g||held||S.scr!='pass')return;held=true;
+ const im=g.imps.includes(g.i),t=im?g.h:g.w,l=Math.max(...t.split(/[\s-]/).map(x=>x.length)),wide=card.clientWidth-32;
+ $('sec').innerHTML=`<span id="role">Tu es ${im?'imposteur':'joueur'}</span><span>${im?'Ton indice':'Le mot secret'}</span><span class="big" style="font-size:${Math.min(50,wide/(l*.86))|0}px">${esc(t)}</span>`;
+ card.classList.add('on');$('ptxt').textContent='Relâche pour cacher';$('next').disabled=true}
+function hide(){
+ const was=held;held=false;$('sec').innerHTML=COVER;card.classList.remove('on');$('ptxt').textContent='Maintiens ton doigt ici';
+ if(was&&S.g){S.g.seen=true;$('next').disabled=false;save()}}
+card.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{card.setPointerCapture(e.pointerId)}catch{}reveal()});
+for(const x of['pointerup','pointercancel','lostpointercapture','blur'])card.addEventListener(x,()=>held&&hide());
+card.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+card.addEventListener('contextmenu',e=>e.preventDefault());
+card.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)reveal()}});
+card.addEventListener('keyup',()=>held&&hide());
+addEventListener('blur',()=>held&&hide());document.addEventListener('visibilitychange',()=>held&&hide());
+
+/* ---------- boutons ---------- */
+let yes=null;
+function ask(t,p,y,fn,items=''){$('dt').textContent=t;$('dp').textContent=p;$('dl').innerHTML=items;$('dl').hidden=!items;$('dy').hidden=!y;$('dy').textContent=y;yes=fn;$('dlg').showModal()}
+$('dy').onclick=()=>{$('dlg').close();yes()};$('dn').onclick=()=>$('dlg').close();
+$('dl').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('dlg').close();Object.assign(S.g,{i:+b.dataset.p,seen:false,again:true});show('pass')}};
+$('names').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
+$('names').onkeydown=e=>{if(e.key=='Enter'&&e.target.id){const n=$('n'+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}};
+$('names').onclick=e=>{const b=e.target.closest('[data-x]');if(b){S.names.splice(+b.dataset.x,1);names();opts();save()}};
+$('add').onclick=()=>{S.names.push('');names();opts();save();$('n'+(S.names.length-1)).focus()};
+$('less').onclick=()=>{S.imp--;opts();save()};$('more').onclick=()=>{S.imp++;opts();save()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!=c):[...S.cats,c];opts();save()};
+$('all').onclick=()=>{S.cats=S.cats.length==list().length?[]:list();opts();save()};
+$('own').oninput=e=>{const had=own().length;S.own=e.target.value;if(!had&&own().length)S.cats.push(MINE);opts();save()};
+$('start').onclick=deal;$('again').onclick=deal;$('edit').onclick=()=>show('set');
+$('next').onclick=()=>{const g=S.g;if(held||!g.seen)return;if(g.again||g.i==g.N.length-1)return show('go');g.i++;g.seen=false;show('pass')};
+$('quit').onclick=()=>ask('Quitter la manche ?','Les rôles distribués seront perdus. Les noms et les catégories restent.','Quitter',()=>show('set'));
+$('rev').onclick=()=>ask('Tout le monde a voté ?','Le mot secret et les imposteurs vont apparaître.','Révéler',()=>show('end'));
+$('forgot').onclick=()=>ask('Qui veut revoir sa carte ?','Les autres regardent ailleurs.','',null,S.g.N.map((n,i)=>`<button data-p="${i}">${esc(n)}</button>`).join(''));
+
+function boot(d){let s=d&&d.names?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s&&Array.isArray(s.names))S={...S,...s};show(S.g?S.scr:'set')}
+boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
