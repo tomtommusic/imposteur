@@ -11,6 +11,7 @@ Jeux de groupe en français, à jouer sur un seul appareil : https://tomtommusic
 - `gribouillis.html` : Le gribouillis, jeu de dessin. `dessin.js` contient le moteur de dessin.
 - `ecran.html` : l'écran de projection du gribouillis. Le téléphone s'y relie avec un code (PeerJS, licence MIT) : les dessins vont d'un appareil à l'autre, le serveur public de PeerJS sert seulement à les mettre en contact.
 - `labygemmes.html` (onglet Jeux vidéo) : tower defense. `laby-moteur.js` contient toutes les règles et l'équilibre, sans affichage, pour pouvoir simuler des parties; `laby-dessin.js` contient les dessins.
+- `chalet.html` (onglet Jeux vidéo) : tower defense original à terrain ouvert, avec cinq équipes. `chalet-moteur.js` : règles et équilibre; `chalet-dessin.js` : dessins.
 
 ## Partagé par les jeux
 - `commun.js` : avatars, joueurs, groupes, éditeur, sauvegarde, cartes secrètes. Chaque jeu se branche avec l'objet `Jeu`.
@@ -19,6 +20,6 @@ Jeux de groupe en français, à jouer sur un seul appareil : https://tomtommusic
 
 Les joueurs, les groupes et les statistiques sont gardés dans le navigateur (`localStorage`, clé `imposteurs-v2`). La partie de loup-garou en cours est dans `loup-garou-v1`, celle de boulette dans `boulette-v1`, celle du dictionnaire dans `dictionnaire-v1`.
 
-Points de sauvegarde : branches `v1-imposteur-seul` (avant le loup-garou) et `v2-deux-jeux` (avant la boulette), `v3-trois-jeux` (avant le dictionnaire), `v4-quatre-jeux` (avant le gribouillis), `v5-cinq-jeux` (avant Labygemmes).
+Points de sauvegarde : branches `v1-imposteur-seul` (avant le loup-garou) et `v2-deux-jeux` (avant la boulette), `v3-trois-jeux` (avant le dictionnaire), `v4-quatre-jeux` (avant le gribouillis), `v5-cinq-jeux` (avant Labygemmes), `v6-labygemmes` (avant le chalet).
 
 Polices Bowlby One, Figtree, Grenze Gotisch, Titan One, Abril Fatface, Caveat Brush et Lilita One : licence SIL Open Font License.
