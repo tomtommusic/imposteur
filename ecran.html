@@ -54,7 +54,7 @@ function recu(x){if(!x||typeof x!='object')return;
  if(x.t=='etat'){relie=true;m=x;ops=(Array.isArray(x.ops)?x.ops:[]).slice(0,5000).map(propre).filter(Boolean);fin=Date.now()+(+x.left||0);affiche()}
  else if(x.t=='ops'&&Array.isArray(x.ops)){ops=x.ops.slice(0,5000).map(propre).filter(Boolean);redessine()}
  else if(x.t=='op'){const i=x.i|0,o=propre(x.op);if(o&&i>=0&&i<=ops.length&&i<5000){ops[i]=o;redessine()}}}
-function ouvrir(){code=code||nouveau();if(!window.Peer)return note('Connexion impossible : recharge la page.');peer=new Peer(PREFIXE+code.toLowerCase());affiche();
+function ouvrir(){code=code||nouveau();if(!window.Peer)return note('Connexion impossible : recharge la page.');peer=new Peer(PREFIXE+code.toLowerCase(),window.PEER_OPT);affiche();
  peer.on('open',()=>note('Prêt'));peer.on('connection',c=>{c.on('open',()=>{relie=true;note('Téléphone relié');if(m.phase=='attente')affiche()});c.on('data',recu);c.on('close',()=>note('Téléphone déconnecté. Il se reliera tout seul.'))});
  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch{}},2000));
  peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();code='';ouvrir()}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){note('Pas de connexion Internet. Nouvel essai…');setTimeout(()=>{if(peer.destroyed)ouvrir()},4000)}})}

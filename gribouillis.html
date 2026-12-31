@@ -131,18 +131,18 @@ function opts(){const n=S.table.length;Z.tours=Math.min(5,Math.max(1,Z.tours));f
  for(const b of document.querySelectorAll('[data-d]')){const v=Z.sec+ +b.dataset.d;b.disabled=v<10||v>600}
  $('q').textContent=Z.tours+' fois';for(const b of document.querySelectorAll('[data-t]')){const v=Z.tours+ +b.dataset.t;b.disabled=v<1||v>5}
  const bad=n<3?'Il faut au moins 3 joueurs.':'';$('tot').textContent=`${pl(n*Z.tours,'dessin')} en tout.`;$('msg').hidden=!bad;$('msg').textContent=bad;$('start').disabled=!!bad}
-$('s-set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('#modes')){Z.mode=d.m;if(live())relier()}else if(b.closest('#niv'))Z.niv=d.n;else if(d.s)Z.sec=+d.s;else if(d.d)Z.sec+=+d.d;else if(d.t)Z.tours+=+d.t;else return;opts();save()});
+$('s-set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('#modes')){Z.mode=d.m;if(live())relier()}else if(b.closest('#niv'))Z.niv=d.n;else if(d.s)Z.sec=+d.s;else if(d.d)Z.sec+=+d.d;else if(d.t)Z.tours+=+d.t;else return;opts();save();envoyerEtat()});
 $('secn').oninput=()=>{const v=Math.round(+$('secn').value);if(v>=10&&v<=600){Z.sec=v;opts();save()}};$('secn').onchange=()=>{Z.sec=Math.min(600,Math.max(10,Math.round(+$('secn').value)||Z.sec));$('secn').value=Z.sec;opts();save()};$('secn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 
 /* ---------- lien avec l'écran de projection ---------- */
 let peer=null,conn=null,etatL='non',bc=null,local=false,essai=0;
 try{bc=new BroadcastChannel('gribouillis');bc.onmessage=e=>{if(e.data?.t=='allo'){local=true;statut();if(live())envoyerEtat()}};bc.postMessage({t:'tel'})}catch{}
 const LT={non:'Pas encore relié.',attente:'Connexion en cours…',oui:'✓ Écran relié !',perdu:'Écran introuvable. Vérifie le code et la connexion Internet.'};
-function statut(){$('ls').textContent=local&&etatL!='oui'?'✓ Écran relié sur cet appareil !':LT[etatL]}
+function statut(){$('ls').textContent=local&&etatL=='non'?'✓ Écran relié sur cet appareil !':LT[etatL]}
 const lib=()=>window.Peer?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=r;s.onerror=x;document.head.append(s)});
 async function relier(){const c=Z.code;if(!/^[A-Z2-9]{5}$/.test(c))return;if(conn?.open&&conn.peer==PREFIXE+c.toLowerCase())return;const moi=++essai;etatL='attente';statut();
  const rate=()=>{if(moi==essai&&etatL!='oui'){etatL='perdu';statut()}};setTimeout(rate,15000);
- try{await lib();if(moi!=essai)return;if(!peer||peer.destroyed){peer=new Peer();peer.on('error',e=>{if(e.type=='peer-unavailable')rate();else if(!conn?.open)rate()});await new Promise((r,x)=>{peer.once('open',r);peer.once('error',x)})}else if(peer.disconnected)peer.reconnect();
+ try{await lib();if(moi!=essai)return;if(!peer||peer.destroyed){peer=new Peer(window.PEER_OPT);peer.on('error',e=>{if(e.type=='peer-unavailable')rate();else if(!conn?.open)rate()});await new Promise((r,x)=>{peer.once('open',r);peer.once('error',x)})}else if(peer.disconnected)peer.reconnect();
   if(moi!=essai)return;try{conn?.close()}catch{}const k=peer.connect(PREFIXE+c.toLowerCase(),{reliable:true});conn=k;
   k.on('open',()=>{if(conn!=k)return;etatL='oui';statut();envoyerEtat()});k.on('close',()=>{if(conn!=k)return;etatL='perdu';statut();setTimeout(()=>{if(conn==k&&live()&&!document.hidden)relier()},2500)})}catch{rate()}}
 $('code').oninput=()=>{const v=$('code').value.toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,5);$('code').value=v;Z.code=v;save();if(v.length==5){$('code').blur();relier()}else{essai++;etatL='non';statut()}};
